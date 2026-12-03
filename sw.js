@@ -1,6 +1,6 @@
-const CACHE_NAME = 'plate-progress-v60-card';
+const CACHE_NAME = 'plate-progress-v61-idcard';
 const APP_SHELL = [
-  './', './index.html', './manifest.json', './exercise-database.js', './stats3d.js', './chart-max.js?v=47', './strength-intelligence.js?v=2', './strength-ui.js?v=4', './report-engine.js?v=3', './report-weekly.js?v=1', './report-pdf.js?v=3', './home.js?v=6', './faces-set.js?v=2', './faces.js?v=1', './profile.js?v=2', './gate.js?v=2', './body.glb', './rest-monkey.jpg', 
+  './', './index.html', './manifest.json', './exercise-database.js', './stats3d.js', './chart-max.js?v=47', './strength-intelligence.js?v=2', './strength-ui.js?v=4', './report-engine.js?v=3', './report-weekly.js?v=1', './report-pdf.js?v=3', './home.js?v=6', './faces-set.js?v=3', './faces.js?v=1', './profile.js?v=2', './gate.js?v=3', './body.glb', './rest-monkey.jpg', 
   './icon-192.png', './icon-512.png'
 ];
 

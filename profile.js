@@ -50,7 +50,7 @@
     return '<span class="face pf-ghost" style="' + s + '"><svg viewBox="0 0 100 100"><circle cx="50" cy="38" r="18"/><path d="M14 96 Q16 62 50 60 Q84 62 86 96Z"/></svg></span>';
   }
   function mountHeader() {
-    var b = $('hdr-avatar'); if (!b) return;
+    css(); var b = $('hdr-avatar'); if (!b) return;
     b.innerHTML = avatarHTML(34); b.setAttribute('aria-label', P ? 'Profile: ' + nameOf(P) : 'Set up profile');
     b.onclick = function () { P ? openSheet() : (window.Gate && Gate.edit ? Gate.edit({ mode: 'existing' }) : openEditor({ mode: 'existing' })); };
   }

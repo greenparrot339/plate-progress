@@ -71,7 +71,7 @@ UPDATE 7 - ACCESS CARD + PROFILE
   Existing user without a profile: one-time popup (can tap Later; asked again next open until saved, never again after).
   Returning user: card -> swipe. Card can be dragged anywhere; slide it through the reader in ~0.3-1.5 s.
   "Tap to scan instead" and Enter on the card are the no-drag fallbacks.
-- Faces: the picker cycles through all faces; the "your own photo" slot only appears after every face was viewed.
+- Faces: arrows, swipe or tap the photo; the "your own photo" slot only appears after every face was viewed. Pictures are embedded in faces-set.js (shown whole, centred, never cropped).
 - Header avatar opens the profile sheet (edit, body log, BMI/lean mass, weight trend). Name appears in the Home greeting.
 - Profile is included in Export/Import backup.
 - TO SWAP FACES: python3 tools/install_faces.py <folder of images>, then paste the printed ./faces/set/NN.jpg lines

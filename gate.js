@@ -113,6 +113,40 @@
       '.ge-err{color:#ef7a6a;font-size:12px;min-height:0;line-height:1.4;}.ge-err:empty{display:none;}',
       '.ge-bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;background:linear-gradient(transparent,#121417 38%);z-index:3;}',
       '.ge-bar button{flex:1;border-radius:12px;padding:14px;font-size:15px;font-weight:800;border:1px solid var(--border);background:var(--surface2);color:var(--text);}.ge-bar .ge-go{background:var(--accent);border-color:var(--accent);color:#1a1405;flex:2;}',
+      '.face{display:block;overflow:hidden;flex:none;}.face svg,.face img{display:block;width:100%;height:100%;object-fit:cover;}',
+      /* ---- ID card look (landscape, everything sized in em) ---- */
+      '.idc{position:relative;box-sizing:border-box;aspect-ratio:22/13.9;border-radius:1.1em;overflow:hidden;background:linear-gradient(135deg,#2b3139 0%,#1e2227 60%,#262b32 100%);border:.14em solid var(--accent);box-shadow:0 .9em 2.2em rgba(0,0,0,.55),0 0 1.8em rgba(232,179,44,.12);font-family:var(--font-display,Oswald,sans-serif);color:var(--text);text-transform:uppercase;}',
+      '.idc::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(60deg,rgba(255,255,255,.028) 0 .9em,transparent .9em 1.8em);pointer-events:none;}',
+      '.g-card.idc{display:block;padding:0;overflow:hidden;aspect-ratio:auto;}',
+      '.idc-bars{position:absolute;left:.55em;top:3em;height:8.2em;width:.55em;border-left:.22em solid var(--accent);border-right:.22em solid var(--accent);opacity:.8;box-sizing:border-box;}',
+      '.idc-title{position:absolute;left:1.05em;top:.55em;font-size:1.5em;line-height:1.1;letter-spacing:.05em;font-weight:500;white-space:nowrap;}',
+      '.idc-title i{display:inline-block;width:.32em;height:.62em;border:.13em solid var(--accent);border-right:0;border-radius:.4em 0 0 .4em;margin-right:.3em;vertical-align:-.02em;}',
+      '.idc-tag{position:absolute;right:1.4em;top:1.2em;border:.12em solid var(--accent);color:var(--accent);border-radius:.6em;padding:.12em .8em;font-family:var(--font-mono,monospace);font-size:.72em;letter-spacing:.06em;}',
+      '.idc-photo{position:absolute;left:1.55em;top:3em;width:8.2em;height:8.2em;border:.22em solid #0b0d10;outline:.12em solid var(--accent);border-radius:.55em;overflow:hidden;background:#22262c;box-shadow:0 .3em .8em rgba(0,0,0,.45);touch-action:pan-y;}',
+      '.idc-photo .face{width:100%;height:100%;border-radius:0;}',
+      '.idc-who{position:absolute;left:1.82em;width:9.65em;top:14.05em;text-align:center;font-size:.85em;letter-spacing:.06em;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.idc-lines{position:absolute;left:10.6em;right:1em;top:2.9em;display:flex;flex-direction:column;}',
+      '.idc-row{display:flex;align-items:center;height:2.35em;font-size:1em;letter-spacing:.04em;white-space:nowrap;border-bottom:.06em dashed rgba(255,255,255,.1);}',
+      '.idc-row:last-child{border-bottom:0}',
+      '.idc-row>b{font-weight:400;color:var(--text-dim);flex:none;width:5.3em;font-size:.8em;letter-spacing:.06em;}',
+      '.idc-row>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-mono,monospace);font-size:.9em;text-transform:none;}',
+      '.idc-row>span.m{color:var(--text-faint)}',
+      '.idc-arc{position:absolute;right:-2.6em;bottom:-2.6em;width:9em;height:9em;opacity:.13;pointer-events:none;}',
+      '.idc-sw{position:absolute;right:1em;bottom:.7em;font-family:var(--font-mono,monospace);font-size:.7em;letter-spacing:.2em;color:var(--text-faint);}',
+      /* editable version */
+      '.idc-edit{width:min(94vw,420px);font-size:calc(min(94vw,420px) / 22);touch-action:pan-y;animation:gCardIn .5s cubic-bezier(.2,1.2,.3,1) both;}',
+      '.idc-edit .ge-in{background:transparent;border:0;border-radius:0;box-shadow:none;border-bottom:.1em dashed #6a727c;padding:.15em .2em;font-size:.95em;color:var(--text);font-family:var(--font-mono,monospace);text-transform:none;width:100%;height:1.7em;}',
+      '.idc-edit .ge-in:focus{border-bottom:.1em solid var(--accent);box-shadow:none;}',
+      '.idc-edit .ge-in.bad{border-bottom-color:#ef7a6a;}',
+      '.idc-edit .ge-in.big{font-family:var(--font-display,Oswald,sans-serif);font-size:1.15em;letter-spacing:.06em;text-transform:uppercase;padding:.05em .2em;}',
+      '.idc-edit .ge-u{background:none;border:0;color:var(--accent);padding:0 .1em 0 .4em;font-size:.85em;text-decoration:underline;text-underline-offset:.2em;}',
+      '.idc-edit .ge-pct{font-size:.9em;color:var(--text-faint);padding:0 .2em;}',
+      '.idc-edit .idc-row>span{display:flex;align-items:center;overflow:visible;}',
+      '.ge-ctl{width:min(94vw,420px);display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 4px;}',
+      '.ge-ctl .ge-cap{flex:1;margin:0;text-align:center;line-height:1.5;}',
+      '.ge-ctl .ge-arr{position:static;margin:0;width:46px;height:46px;flex:none;background:var(--surface2);}',
+      '.ge-below{width:min(94vw,420px);display:flex;flex-direction:column;gap:12px;margin-top:8px;}',
+      '.ge-own{background:transparent;}',
       /* bottom area */
       '.g-help{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;z-index:2;font-size:12px;color:var(--text-faint);line-height:1.6;padding:0 20px;}',
       '.g-help button{background:none;border:0;color:var(--text-dim);text-decoration:underline;font:inherit;padding:6px 10px;}',
@@ -130,16 +164,15 @@
     var x = 0, o = ''; for (var k = 0; k < 46; k++) { h = (h * 1103515245 + 12345) >>> 0; var w = 1 + (h >>> 16) % 3; if (k % 2 === 0) o += '<rect x="' + x + '" y="0" width="' + w + '" height="24" fill="#9A9FA6"/>'; x += w + 1; }
     return '<svg viewBox="0 0 ' + x + ' 24" preserveAspectRatio="none" aria-hidden="true">' + o + '</svg>';
   }
-  function cardHTML(p) {
-    var u = p.units || {}, chips = [];
-    if (p.heightCm) chips.push(Profile.fmtH(p.heightCm, u.height));
-    if (p.weightKg) chips.push(Profile.fmtW(p.weightKg, u.weight));
-    if (p.bodyFat != null) chips.push(p.bodyFat + '% BF');
-    if (p.goal && Profile.GOALS[p.goal]) chips.push('<span class="g">' + esc(Profile.GOALS[p.goal]) + '</span>');
-    var s = chips.map(function (c) { return c.indexOf('<span') === 0 ? c : '<span>' + esc(c) + '</span>'; }).join('');
-    return '<div class="gc-top"><span><span class="gc-plate"><i style="height:12px"></i><i style="height:8px"></i></span>Plate &amp; Progress</span><b>Lifter</b></div>' +
-      '<div class="gc-main"><div class="gc-photo">' + Profile.avatarHTML(0, p) + '</div><div class="gc-info"><div class="gc-name">' + esc(p.name) + '</div><div class="gc-id">' + esc(p.id || 'PP-0000') + '</div><div class="gc-stats">' + s + '</div></div></div>' +
-      '<div class="gc-bar">' + barcode(p.id || p.name) + '<small>SWIPE ▸</small></div>';
+  var ARC = '<svg class="idc-arc" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#E8B32C" stroke-width="7"><path d="M100 0 A100 100 0 0 0 0 100"/><path d="M100 28 A72 72 0 0 0 28 100"/><path d="M100 54 A46 46 0 0 0 54 100"/></g></svg>';
+  function cardHTML(p, swipe) {
+    var u = p.units || {}, rows = [['Name', esc(p.name)]];
+    rows.push(['Height', p.heightCm ? esc(Profile.fmtH(p.heightCm, u.height)) : '—']);
+    rows.push(['Weight', p.weightKg ? esc(Profile.fmtW(p.weightKg, u.weight)) : '—']);
+    rows.push(p.bodyFat != null ? ['Body fat', p.bodyFat + ' %'] : ['Goal', p.goal && Profile.GOALS[p.goal] ? esc(Profile.GOALS[p.goal]) : 'Lifter']);
+    return '<div class="idc-bars"></div><div class="idc-title"><i></i>Access card</div><div class="idc-tag">' + esc(p.id || 'PP-0000') + '</div>' +
+      '<div class="idc-photo">' + Profile.avatarHTML(0, p) + '</div><div class="idc-who">' + esc(p.name) + '</div>' +
+      '<div class="idc-lines">' + rows.map(function (r) { return '<div class="idc-row"><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('') + '</div>' + ARC + (swipe ? '<div class="idc-sw">SWIPE ▸</div>' : '');
   }
 
   /* ---------- the access screen ---------- */
@@ -150,14 +183,14 @@
     g.innerHTML = '<div class="g-top"><span>Access <b>control</b></span><button class="g-mute" id="g-mute" aria-label="Toggle sound">' + (muted ? 'SOUND OFF' : 'SOUND ON') + '</button></div>' +
       '<div class="g-reader" id="g-reader"><div class="gr-screen" id="g-screen">Please swipe card</div>' +
       '<div class="gr-row"><i class="gr-led amber" id="g-led"></i><div class="gr-rail hint" id="g-rail"><div class="ch">›››››››</div><div class="gr-lab">swipe</div></div></div></div>' +
-      '<div class="g-card' + (fresh ? ' pop' : '') + '" id="g-card" tabindex="0" role="button" aria-label="Access card for ' + esc(p.name) + '. Drag through the reader, or press Enter to scan.">' + cardHTML(p) + '</div>' +
+      '<div class="g-card idc' + (fresh ? ' pop' : '') + '" id="g-card" tabindex="0" role="button" aria-label="Access card for ' + esc(p.name) + '. Drag through the reader, or press Enter to scan.">' + cardHTML(p, true) + '</div>' +
       '<div class="g-flash" id="g-flash"></div>' +
       '<div class="g-help" id="g-help">Drag the card onto the reader, then slide it across at a steady pace.<br><button id="g-tap">Tap to scan instead</button></div>';
 
     var reader = $('g-reader'), screen = $('g-screen'), led = $('g-led'), rail = $('g-rail'), card = $('g-card'), help = $('g-help');
     var rh = reader.offsetHeight; reader.style.top = Math.max(56, Math.min(H * 0.16, H - rh - 330)) + 'px';
-    var cw = Math.min(W * 0.8, 310), ch = Math.round(cw * 0.62);
-    card.style.width = cw + 'px'; card.style.height = ch + 'px';
+    var cw = Math.min(W * 0.88, 360), ch = Math.round(cw * 13.9 / 22);
+    card.style.width = cw + 'px'; card.style.height = ch + 'px'; card.style.fontSize = (cw / 22) + 'px';
     var x = (W - cw) / 2, y = Math.min(H - ch - 110, reader.getBoundingClientRect().bottom + 70); if (y < reader.getBoundingClientRect().bottom + 20) y = reader.getBoundingClientRect().bottom + 20;
     function place() { card.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
     place();
@@ -271,20 +304,23 @@
     }
     function capHTML() {
       var nm = idx <= N ? Faces.name(idx) : 'Your own face';
-      return '<b>' + esc(nm) + '</b> · ' + idx + '/' + total() + (slot() ? '' : ' · seen ' + seenN() + '/' + N) + '<br><button id="ge-rand" type="button">shuffle</button>';
+      return '<b>' + esc(nm) + '</b><br>' + idx + ' / ' + total() + (slot() ? '' : ' · seen ' + seenN() + '/' + N) + ' · <button id="ge-rand" type="button">shuffle</button>';
     }
+    function whoText() { return idx <= N ? Faces.name(idx) : (f.customData ? 'You' : 'Your photo'); }
     function build() {
       var title = mode === 'edit' ? ['Profile', 'Edit your card', 'Change anything and re-issue it.'] : mode === 'existing' ? ['Quick setup · one time', 'Create your access card', 'Fill it in right on the card. Takes under a minute.'] : ['Welcome to Plate &amp; Progress', 'Create your access card', 'Fill in the card, pick your face, then swipe it to enter.'];
       host.innerHTML = '<div class="ge-wrap"><div class="ge-title"><small>' + title[0] + '</small><h2>' + title[1] + '</h2><p>' + title[2] + '</p></div>' +
-        '<div class="g-card edit" id="ge-card"><div class="gc-top"><span><span class="gc-plate"><i style="height:12px"></i><i style="height:8px"></i></span>Plate &amp; Progress</span><b>Lifter</b></div>' +
-        '<div class="ge-photo" id="ge-photo-wrap"><button class="ge-arr l" id="ge-prev" type="button" aria-label="Previous face">' + IC.l + '</button><div class="ge-face" id="ge-face">' + faceInner() + '</div><button class="ge-arr r" id="ge-next" type="button" aria-label="Next face">' + IC.r + '</button></div>' +
-        '<div class="ge-cap" id="ge-cap">' + capHTML() + '</div>' +
-        '<div><label class="ge-l" for="ge-name">Name</label><input class="ge-in big" id="ge-name" maxlength="20" autocomplete="given-name" placeholder="YOUR NAME" value="' + esc(f.name) + '"><div class="ge-id">' + esc(f.id) + '</div></div>' +
-        '<div class="ge-grid"><div><label class="ge-l" for="ge-h">Height</label><div class="ge-f"><input class="ge-in" id="ge-h" inputmode="' + (f.units.height === 'ft' ? 'text' : 'decimal') + '" placeholder="' + (f.units.height === 'ft' ? "5'10" : '178') + '" value="' + hFieldVal() + '"><button class="ge-u" id="ge-uh" type="button">' + f.units.height + '</button></div></div>' +
-        '<div><label class="ge-l" for="ge-w">Weight</label><div class="ge-f"><input class="ge-in" id="ge-w" inputmode="decimal" placeholder="' + (f.units.weight === 'lb' ? '165' : '75') + '" value="' + wFieldVal() + '"><button class="ge-u" id="ge-uw" type="button">' + f.units.weight + '</button></div></div>' +
-        '<div><label class="ge-l" for="ge-bf">Body fat<em>opt.</em></label><div class="ge-f"><input class="ge-in" id="ge-bf" inputmode="decimal" placeholder="—" value="' + (f.bodyFat != null ? f.bodyFat : '') + '"><span class="ge-pct">%</span></div></div></div>' +
-        '<button class="ge-more' + (moreOpen ? ' open' : '') + '" id="ge-more" type="button">' + (moreOpen ? '− Fewer details' : '+ More details · age, sex, goal, experience') + '</button>' +
-        '<div class="ge-extra" id="ge-extra"' + (moreOpen ? '' : ' hidden') + '><div><label class="ge-l" for="ge-age">Age</label><input class="ge-in" id="ge-age" inputmode="numeric" placeholder="years" value="' + (f.age || '') + '" style="max-width:120px"></div>' +
+        '<div class="idc idc-edit" id="ge-card"><div class="idc-bars"></div><div class="idc-title"><i></i>Access card</div><div class="idc-tag">' + esc(f.id) + '</div>' +
+        '<div class="idc-photo" id="ge-photo-wrap"><div id="ge-face" style="width:100%;height:100%;position:relative">' + faceInner() + '</div></div><div class="idc-who" id="ge-who">' + esc(whoText()) + '</div>' +
+        '<div class="idc-lines">' +
+        '<div class="idc-row"><b>Name</b><span><input class="ge-in big" id="ge-name" maxlength="16" autocomplete="given-name" placeholder="name" value="' + esc(f.name) + '" aria-label="Name"></span></div>' +
+        '<div class="idc-row"><b>Height</b><span><input class="ge-in" id="ge-h" inputmode="' + (f.units.height === 'ft' ? 'text' : 'decimal') + '" placeholder="' + (f.units.height === 'ft' ? "5'10" : '178') + '" value="' + hFieldVal() + '" aria-label="Height"><button class="ge-u" id="ge-uh" type="button">' + f.units.height + '</button></span></div>' +
+        '<div class="idc-row"><b>Weight</b><span><input class="ge-in" id="ge-w" inputmode="decimal" placeholder="' + (f.units.weight === 'lb' ? '165' : '75') + '" value="' + wFieldVal() + '" aria-label="Weight"><button class="ge-u" id="ge-uw" type="button">' + f.units.weight + '</button></span></div>' +
+        '<div class="idc-row"><b>Body fat</b><span><input class="ge-in" id="ge-bf" inputmode="decimal" placeholder="optional" value="' + (f.bodyFat != null ? f.bodyFat : '') + '" aria-label="Body fat percent"><i class="ge-pct" style="font-style:normal">%</i></span></div>' +
+        '</div>' + ARC + '</div>' +
+        '<div class="ge-ctl"><button class="ge-arr" id="ge-prev" type="button" aria-label="Previous face">' + IC.l + '</button><div class="ge-cap" id="ge-cap">' + capHTML() + '</div><button class="ge-arr" id="ge-next" type="button" aria-label="Next face">' + IC.r + '</button></div>' +
+        '<div class="ge-below"><button class="ge-more' + (moreOpen ? ' open' : '') + '" id="ge-more" type="button">' + (moreOpen ? '− Fewer details' : '+ More details · age, sex, goal, experience') + '</button>' +
+        '<div class="ge-extra" id="ge-extra"' + (moreOpen ? '' : ' hidden') + '><div><label class="ge-l" for="ge-age">Age</label><input class="ge-in" id="ge-age" inputmode="numeric" placeholder="years" value="' + (f.age || '') + '" style="max-width:120px;border:1px solid #3a4049;border-radius:10px;padding:10px;height:auto"></div>' +
         '<div><label class="ge-l">Sex<em>for body-composition context only</em></label>' + chips('ge-sex', { m: 'Male', f: 'Female', x: 'Other' }, f.sex) + '</div>' +
         '<div><label class="ge-l">Main goal</label>' + chips('ge-goal', Profile.GOALS, f.goal) + '</div>' +
         '<div><label class="ge-l">Experience</label>' + chips('ge-exp', { new: 'Beginner · <1 yr', mid: '1-3 yrs', adv: '3+ yrs' }, f.experience) + '</div>' +
@@ -300,14 +336,14 @@
       var was = slot(); idx = ((n - 1 + total()) % total()) + 1; if (idx <= N) seen[idx] = 1;
       var unlocked = !was && slot(); if (unlocked) f.customUnlocked = true; setAv();
       var fc = $$('ge-face'); fc.innerHTML = faceInner(); fc.classList.remove('pop'); void fc.offsetWidth; if (!reduced()) fc.classList.add('pop');
-      $$('ge-cap').innerHTML = capHTML(); bindFace();
-      if (unlocked) { $$('ge-cap').insertAdjacentHTML('beforeend', '<br><b style="color:var(--accent)">Secret slot unlocked — your own photo is at the end</b>'); buzz(25); SFX.tick(); }
+      $$('ge-cap').innerHTML = capHTML(); $$('ge-who').textContent = whoText(); bindFace();
+      if (unlocked) { $$('ge-cap').insertAdjacentHTML('beforeend', '<br><b style="color:var(--accent)">Secret slot unlocked: your own photo is at the end</b>'); buzz(25); SFX.tick(); }
     }
     function pick() {
       var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
       inp.onchange = function () { var file = inp.files && inp.files[0]; if (!file) return; var url = URL.createObjectURL(file), im = new Image();
         im.onload = function () { var s = Math.min(im.width, im.height), cv = document.createElement('canvas'); cv.width = cv.height = 256; cv.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 256, 256);
-          f.customData = cv.toDataURL('image/jpeg', .85); f.customUnlocked = true; idx = N + 1; setAv(); URL.revokeObjectURL(url); $$('ge-face').innerHTML = faceInner(); $$('ge-cap').innerHTML = capHTML(); bindFace(); };
+          f.customData = cv.toDataURL('image/jpeg', .85); f.customUnlocked = true; idx = N + 1; setAv(); URL.revokeObjectURL(url); $$('ge-face').innerHTML = faceInner(); $$('ge-cap').innerHTML = capHTML(); $$('ge-who').textContent = whoText(); bindFace(); };
         im.onerror = function () { URL.revokeObjectURL(url); }; im.src = url; };
       inp.click();
     }
