@@ -83,6 +83,36 @@
       '.gc-stats{display:flex;flex-wrap:wrap;gap:5px;}.gc-stats span{font-family:var(--font-mono,monospace);font-size:10.5px;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.06);color:var(--text);}.gc-stats span.g{color:var(--accent);background:rgba(232,179,44,.12);}',
       '.gc-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;}',
       '.gc-bar svg{height:24px;flex:1;min-width:0;}.gc-bar small{font-family:var(--font-mono,monospace);font-size:9px;letter-spacing:.2em;color:var(--text-faint);flex:none;}',
+      /* ---- card editor (the card IS the form) ---- */
+      '.ge-host{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(120% 80% at 50% 0%,#1d2229 0%,#121417 60%);touch-action:pan-y;color:var(--text);}',
+      '#gate .ge-host{position:absolute;}#gate{touch-action:auto;}',
+      '.ge-wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));}',
+      '.ge-title{width:min(94vw,380px);margin:4px 0 14px;}.ge-title small{font-family:var(--font-mono,monospace);font-size:10.5px;letter-spacing:.16em;color:var(--text-faint);text-transform:uppercase;}.ge-title h2{font-size:25px;margin:4px 0 2px;}.ge-title p{margin:0;font-size:12.5px;color:var(--text-dim);line-height:1.5;}',
+      '.g-card.edit{position:relative;cursor:default;width:min(94vw,380px);height:auto;gap:12px;padding:14px 16px 16px;animation:gCardIn .5s cubic-bezier(.2,1.2,.3,1) both;touch-action:pan-y;}',
+      '.ge-photo{position:relative;display:flex;align-items:center;justify-content:center;touch-action:pan-y;}',
+      '.ge-face{width:150px;height:150px;border-radius:24px;overflow:hidden;border:3px solid var(--accent);background:#22262c;position:relative;box-shadow:0 0 0 6px rgba(232,179,44,.09),0 10px 24px rgba(0,0,0,.4);}',
+      '.ge-face.pop{animation:gPopF .32s cubic-bezier(.2,1.4,.3,1);}@keyframes gPopF{from{transform:scale(.9) rotate(-3deg);opacity:.6}}',
+      '.ge-face .face{width:100%;height:100%;border-radius:0;}',
+      '.ge-arr{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;background:rgba(18,20,23,.85);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;padding:0;}.ge-arr:active{transform:scale(.92);}.ge-arr svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;}',
+      '.ge-arr.l{left:0}.ge-arr.r{right:0}',
+      '.ge-own{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:11px;color:var(--text-dim);padding:8px;background:transparent;border:0;width:100%;}',
+      '.ge-own svg{width:38px;height:38px;stroke:var(--accent);fill:none;stroke-width:1.8;}.ge-own b{color:var(--accent);font-size:12px;}',
+      '.ge-cap{text-align:center;font-family:var(--font-mono,monospace);font-size:11px;letter-spacing:.08em;color:var(--text-dim);margin-top:-4px;}.ge-cap b{color:var(--text);font-family:var(--font-display,Oswald,sans-serif);letter-spacing:.06em;text-transform:uppercase;font-size:13px;}',
+      '.ge-cap button{background:none;border:0;color:var(--accent);padding:2px 8px;font:inherit;text-decoration:underline;}',
+      '.ge-l{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);margin:0 0 5px;}.ge-l em{font-style:normal;text-transform:none;letter-spacing:0;margin-left:5px;opacity:.8;}',
+      '.ge-in{width:100%;box-sizing:border-box;background:rgba(0,0,0,.28);border:1px solid #3a4049;border-radius:10px;padding:10px;color:var(--text);font-family:var(--font-mono,monospace);font-size:16px;outline:none;min-width:0;}',
+      '.ge-in{-webkit-user-select:text;user-select:text;}.ge-in:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,179,44,.15);}',
+      '.ge-in.big{font-family:var(--font-display,Oswald,sans-serif);font-size:25px;letter-spacing:.05em;text-transform:uppercase;padding:10px 12px;}',
+      '.ge-in.bad{border-color:#ef7a6a;animation:gShake .35s;}',
+      '.ge-id{font-family:var(--font-mono,monospace);font-size:10.5px;letter-spacing:.14em;color:var(--text-faint);margin-top:6px;}',
+      '.ge-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}.ge-f{display:flex;gap:4px;align-items:stretch;}.ge-f .ge-in{padding:10px 8px;font-size:15px;}',
+      '.ge-u{background:#2a2f37;border:1px solid #3a4049;border-radius:8px;color:var(--accent);font-family:var(--font-mono,monospace);font-size:11px;font-weight:700;padding:0 7px;flex:none;}.ge-pct{display:flex;align-items:center;color:var(--text-faint);font-size:12px;padding:0 3px;}',
+      '.ge-more{background:none;border:1px dashed #3a4049;border-radius:10px;color:var(--text-dim);font-size:12.5px;padding:9px;width:100%;}.ge-more.open{border-style:solid;color:var(--accent);}',
+      '.ge-extra{display:flex;flex-direction:column;gap:12px;}.ge-extra[hidden]{display:none;}',
+      '.ge-chips{display:flex;flex-wrap:wrap;gap:6px;}.ge-chip{background:rgba(0,0,0,.25);border:1px solid #3a4049;color:var(--text-dim);border-radius:99px;padding:7px 12px;font-size:12.5px;}.ge-chip.on{background:rgba(232,179,44,.16);border-color:var(--accent);color:var(--accent);font-weight:700;}',
+      '.ge-err{color:#ef7a6a;font-size:12px;min-height:0;line-height:1.4;}.ge-err:empty{display:none;}',
+      '.ge-bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;background:linear-gradient(transparent,#121417 38%);z-index:3;}',
+      '.ge-bar button{flex:1;border-radius:12px;padding:14px;font-size:15px;font-weight:800;border:1px solid var(--border);background:var(--surface2);color:var(--text);}.ge-bar .ge-go{background:var(--accent);border-color:var(--accent);color:#1a1405;flex:2;}',
       /* bottom area */
       '.g-help{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;z-index:2;font-size:12px;color:var(--text-faint);line-height:1.6;padding:0 20px;}',
       '.g-help button{background:none;border:0;color:var(--text-dim);text-decoration:underline;font:inherit;padding:6px 10px;}',
@@ -205,6 +235,138 @@
     if (window.__gateTest) window.__gateTest.grant = grant;
   }
 
+
+  /* =====================================================================
+     CARD EDITOR — the card itself is the form (new / existing / edit)
+     ===================================================================== */
+  var IC = {
+    l: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    r: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cam: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5"/></svg>'
+  };
+  function num(v) { v = String(v == null ? '' : v).replace(',', '.').trim(); if (v === '') return null; var n = Number(v); return isFinite(n) ? n : NaN; }
+  function todayS() { if (typeof todayStr === 'function') return todayStr(); var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+  function cardEditor(host, opt) {
+    css(); opt = opt || {}; var mode = opt.mode || 'new', base = Profile.get();
+    var f = base ? JSON.parse(JSON.stringify(base)) : { id: 'PP-' + Math.floor(1000 + Math.random() * 9000), name: '', age: null, sex: null, heightCm: null, weightKg: null, bodyFat: null, goal: null, experience: null, perWeek: null, units: { weight: 'kg', height: 'cm' }, avatar: { type: 'face', id: 1 }, customUnlocked: false, customData: null, bodyLog: [], createdAt: new Date().toISOString() };
+    f.units = f.units || { weight: 'kg', height: 'cm' };
+    if (f.perWeek == null && window.DB_META && DB_META.weeklyGoal) f.perWeek = DB_META.weeklyGoal;
+    if (f.avatar && f.avatar.type === 'custom') f.customData = f.avatar.data;
+    var N = Faces.count, idx = f.avatar && f.avatar.type === 'face' ? f.avatar.id : (f.avatar && f.avatar.type === 'custom' ? N + 1 : 1), seen = {}, moreOpen = false, i;
+    if (f.customUnlocked) for (i = 1; i <= N; i++) seen[i] = 1;
+    if (idx <= N) seen[idx] = 1;
+    function seenN() { return Object.keys(seen).length; }
+    function slot() { return !!(f.customUnlocked || seenN() >= N); }
+    function total() { return N + (slot() ? 1 : 0); }
+    function $$(id) { return document.getElementById(id); }
+
+    function hFieldVal() { var cm = f.heightCm; if (!cm) return ''; if (f.units.height === 'ft') { var t = Math.round(cm / 2.54); return Math.floor(t / 12) + "'" + (t % 12); } return Math.round(cm * 10) / 10; }
+    function wFieldVal() { var w = f.weightKg; if (!w) return ''; return f.units.weight === 'lb' ? Math.round(w * 2.20462 * 10) / 10 : Math.round(w * 10) / 10; }
+    function chips(id, map, cur) { return '<div class="ge-chips" id="' + id + '">' + Object.keys(map).map(function (k) { return '<button type="button" class="ge-chip' + (String(cur) === String(k) ? ' on' : '') + '" data-k="' + k + '">' + map[k] + '</button>'; }).join('') + '</div>'; }
+    function faceInner() {
+      if (idx <= N) return Faces.html(idx);
+      return f.customData ? '<span class="face"><img src="' + f.customData + '" alt=""></span><button class="ge-own" id="ge-photo" style="justify-content:flex-end;background:linear-gradient(transparent 55%,rgba(0,0,0,.65))"><b>Change photo</b></button>'
+        : '<button class="ge-own" id="ge-photo">' + IC.cam + '<b>Add your own photo</b></button>';
+    }
+    function capHTML() {
+      var nm = idx <= N ? Faces.name(idx) : 'Your own face';
+      return '<b>' + esc(nm) + '</b> · ' + idx + '/' + total() + (slot() ? '' : ' · seen ' + seenN() + '/' + N) + '<br><button id="ge-rand" type="button">shuffle</button>';
+    }
+    function build() {
+      var title = mode === 'edit' ? ['Profile', 'Edit your card', 'Change anything and re-issue it.'] : mode === 'existing' ? ['Quick setup · one time', 'Create your access card', 'Fill it in right on the card. Takes under a minute.'] : ['Welcome to Plate &amp; Progress', 'Create your access card', 'Fill in the card, pick your face, then swipe it to enter.'];
+      host.innerHTML = '<div class="ge-wrap"><div class="ge-title"><small>' + title[0] + '</small><h2>' + title[1] + '</h2><p>' + title[2] + '</p></div>' +
+        '<div class="g-card edit" id="ge-card"><div class="gc-top"><span><span class="gc-plate"><i style="height:12px"></i><i style="height:8px"></i></span>Plate &amp; Progress</span><b>Lifter</b></div>' +
+        '<div class="ge-photo" id="ge-photo-wrap"><button class="ge-arr l" id="ge-prev" type="button" aria-label="Previous face">' + IC.l + '</button><div class="ge-face" id="ge-face">' + faceInner() + '</div><button class="ge-arr r" id="ge-next" type="button" aria-label="Next face">' + IC.r + '</button></div>' +
+        '<div class="ge-cap" id="ge-cap">' + capHTML() + '</div>' +
+        '<div><label class="ge-l" for="ge-name">Name</label><input class="ge-in big" id="ge-name" maxlength="20" autocomplete="given-name" placeholder="YOUR NAME" value="' + esc(f.name) + '"><div class="ge-id">' + esc(f.id) + '</div></div>' +
+        '<div class="ge-grid"><div><label class="ge-l" for="ge-h">Height</label><div class="ge-f"><input class="ge-in" id="ge-h" inputmode="' + (f.units.height === 'ft' ? 'text' : 'decimal') + '" placeholder="' + (f.units.height === 'ft' ? "5'10" : '178') + '" value="' + hFieldVal() + '"><button class="ge-u" id="ge-uh" type="button">' + f.units.height + '</button></div></div>' +
+        '<div><label class="ge-l" for="ge-w">Weight</label><div class="ge-f"><input class="ge-in" id="ge-w" inputmode="decimal" placeholder="' + (f.units.weight === 'lb' ? '165' : '75') + '" value="' + wFieldVal() + '"><button class="ge-u" id="ge-uw" type="button">' + f.units.weight + '</button></div></div>' +
+        '<div><label class="ge-l" for="ge-bf">Body fat<em>opt.</em></label><div class="ge-f"><input class="ge-in" id="ge-bf" inputmode="decimal" placeholder="—" value="' + (f.bodyFat != null ? f.bodyFat : '') + '"><span class="ge-pct">%</span></div></div></div>' +
+        '<button class="ge-more' + (moreOpen ? ' open' : '') + '" id="ge-more" type="button">' + (moreOpen ? '− Fewer details' : '+ More details · age, sex, goal, experience') + '</button>' +
+        '<div class="ge-extra" id="ge-extra"' + (moreOpen ? '' : ' hidden') + '><div><label class="ge-l" for="ge-age">Age</label><input class="ge-in" id="ge-age" inputmode="numeric" placeholder="years" value="' + (f.age || '') + '" style="max-width:120px"></div>' +
+        '<div><label class="ge-l">Sex<em>for body-composition context only</em></label>' + chips('ge-sex', { m: 'Male', f: 'Female', x: 'Other' }, f.sex) + '</div>' +
+        '<div><label class="ge-l">Main goal</label>' + chips('ge-goal', Profile.GOALS, f.goal) + '</div>' +
+        '<div><label class="ge-l">Experience</label>' + chips('ge-exp', { new: 'Beginner · <1 yr', mid: '1-3 yrs', adv: '3+ yrs' }, f.experience) + '</div>' +
+        '<div><label class="ge-l">Days / week you aim to train</label>' + chips('ge-pw', { 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7' }, f.perWeek) + '</div></div>' +
+        '<div class="ge-err" id="ge-err"></div></div></div>' +
+        '<div class="ge-bar">' + (mode !== 'new' ? '<button id="ge-later" type="button">' + (mode === 'edit' ? 'Cancel' : 'Later') + '</button>' : '') + '<button class="ge-go" id="ge-go" type="button">' + (mode === 'edit' ? 'Save card' : 'Issue my card') + '</button></div>';
+      bind();
+    }
+
+    /* ----- face cycling (only the photo + caption update, typing is never disturbed) ----- */
+    function setAv() { if (idx <= N) f.avatar = { type: 'face', id: idx }; else if (f.customData) f.avatar = { type: 'custom', data: f.customData }; }
+    function go(n) {
+      var was = slot(); idx = ((n - 1 + total()) % total()) + 1; if (idx <= N) seen[idx] = 1;
+      var unlocked = !was && slot(); if (unlocked) f.customUnlocked = true; setAv();
+      var fc = $$('ge-face'); fc.innerHTML = faceInner(); fc.classList.remove('pop'); void fc.offsetWidth; if (!reduced()) fc.classList.add('pop');
+      $$('ge-cap').innerHTML = capHTML(); bindFace();
+      if (unlocked) { $$('ge-cap').insertAdjacentHTML('beforeend', '<br><b style="color:var(--accent)">Secret slot unlocked — your own photo is at the end</b>'); buzz(25); SFX.tick(); }
+    }
+    function pick() {
+      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+      inp.onchange = function () { var file = inp.files && inp.files[0]; if (!file) return; var url = URL.createObjectURL(file), im = new Image();
+        im.onload = function () { var s = Math.min(im.width, im.height), cv = document.createElement('canvas'); cv.width = cv.height = 256; cv.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 256, 256);
+          f.customData = cv.toDataURL('image/jpeg', .85); f.customUnlocked = true; idx = N + 1; setAv(); URL.revokeObjectURL(url); $$('ge-face').innerHTML = faceInner(); $$('ge-cap').innerHTML = capHTML(); bindFace(); };
+        im.onerror = function () { URL.revokeObjectURL(url); }; im.src = url; };
+      inp.click();
+    }
+    function bindFace() {
+      var p = $$('ge-photo'); if (p) p.onclick = pick;
+      var r = $$('ge-rand'); if (r) r.onclick = function () { go(1 + Math.floor(Math.random() * N)); };
+    }
+
+    /* ----- read values from the card ----- */
+    function collect() {
+      var errs = [], bad = function (id, m) { var e = $$(id); if (e) { e.classList.remove('bad'); void e.offsetWidth; e.classList.add('bad'); } errs.push(m); };
+      f.name = $$('ge-name').value.trim(); if (!f.name) bad('ge-name', 'Your card needs a name.');
+      var hv = $$('ge-h').value.trim(), h = null;
+      if (hv !== '') { if (f.units.height === 'ft') { var m = hv.match(/^(\d+)\s*(?:['’′ .-]\s*(\d{0,2}))?\s*(?:["”″])?$/); h = m ? ((+m[1]) * 12 + (+(m[2] || 0))) * 2.54 : NaN; } else h = num(hv); }
+      if (h !== null && (isNaN(h) || h < 100 || h > 250)) { bad('ge-h', 'Height looks off. Use cm (100-250)' + (f.units.height === 'ft' ? " or feet like 5'10" : '') + '.'); } else f.heightCm = h === null ? null : Math.round(h * 10) / 10;
+      var w = num($$('ge-w').value); if (w !== null && !isNaN(w) && f.units.weight === 'lb') w = w / 2.20462;
+      if (w !== null && (isNaN(w) || w < 25 || w > 350)) bad('ge-w', 'Weight looks off.'); else f.weightKg = w === null ? null : Math.round(w * 10) / 10;
+      var b = num($$('ge-bf').value); if (b !== null && (isNaN(b) || b < 3 || b > 60)) bad('ge-bf', 'Body fat is usually between 3 and 60 %.'); else f.bodyFat = b;
+      var a = num($$('ge-age').value); if (a !== null && (isNaN(a) || a < 10 || a > 100)) { bad('ge-age', 'Age should be 10-100.'); moreOpen = true; } else f.age = a === null ? null : Math.round(a);
+      $$('ge-err').textContent = errs.join(' '); return errs.length === 0;
+    }
+    function bind() {
+      bindFace();
+      $$('ge-prev').onclick = function () { go(idx - 1); }; $$('ge-next').onclick = function () { go(idx + 1); };
+      var x0 = null, y0 = null, ph = $$('ge-photo-wrap');
+      ph.onpointerdown = function (e) { if (e.target.closest('button')) return; x0 = e.clientX; y0 = e.clientY; };
+      ph.onpointerup = function (e) { if (x0 == null) return; var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.3) go(idx + (dx < 0 ? 1 : -1)); else if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && e.target.closest('#ge-face') && !e.target.closest('button')) go(idx + 1); };
+      ph.onpointercancel = function () { x0 = null; };
+      var rest = function () { var sc = host.scrollTop; return sc; };
+      $$('ge-uh').onclick = function () { var ok = collect(); f.units.height = f.units.height === 'cm' ? 'ft' : 'cm'; var y = rest(); build(); host.scrollTop = y; };
+      $$('ge-uw').onclick = function () { collect(); f.units.weight = f.units.weight === 'kg' ? 'lb' : 'kg'; var y = rest(); build(); host.scrollTop = y; };
+      $$('ge-more').onclick = function () { moreOpen = !moreOpen; $$('ge-extra').hidden = !moreOpen; this.className = 'ge-more' + (moreOpen ? ' open' : ''); this.textContent = moreOpen ? '− Fewer details' : '+ More details · age, sex, goal, experience'; if (moreOpen) setTimeout(function () { try { $$('ge-extra').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { } }, 60); };
+      [['ge-sex', 'sex'], ['ge-goal', 'goal'], ['ge-exp', 'experience']].forEach(function (m) { var el = $$(m[0]); el.onclick = function (e) { var b = e.target.closest('.ge-chip'); if (!b) return; f[m[1]] = f[m[1]] === b.dataset.k ? null : b.dataset.k; el.querySelectorAll('.ge-chip').forEach(function (c) { c.classList.toggle('on', f[m[1]] === c.dataset.k); }); }; });
+      var pw = $$('ge-pw'); pw.onclick = function (e) { var b = e.target.closest('.ge-chip'); if (!b) return; var n = +b.dataset.k; f.perWeek = f.perWeek === n ? null : n; pw.querySelectorAll('.ge-chip').forEach(function (c) { c.classList.toggle('on', f.perWeek === +c.dataset.k); }); };
+      $$('ge-name').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $$('ge-h').focus(); } };
+      var later = $$('ge-later'); if (later) later.onclick = function () { if (opt.onCancel) opt.onCancel(); };
+      host.querySelectorAll('.ge-in').forEach(function (el) { el.addEventListener('input', function () { el.classList.remove('bad'); $$('ge-err').textContent = ''; }); });
+      $$('ge-go').onclick = finish;
+    }
+    function finish() {
+      if (!collect()) { if (moreOpen && $$('ge-extra').hidden) $$('ge-extra').hidden = false; return; }
+      setAv(); var p = f; p.v = 1; p.updatedAt = new Date().toISOString(); if (p.avatar && p.avatar.type === 'custom') p.customData = p.avatar.data;
+      p.bodyLog = p.bodyLog || []; var le = p.bodyLog[p.bodyLog.length - 1];
+      if ((p.weightKg || p.bodyFat != null) && (!le || le.weightKg !== p.weightKg || le.bodyFat !== p.bodyFat)) p.bodyLog.push({ date: todayS(), weightKg: p.weightKg, bodyFat: p.bodyFat });
+      if (p.perWeek && window.DB_META) { DB_META.weeklyGoal = p.perWeek; try { if (typeof saveMeta === 'function') saveMeta(); } catch (e) { } }
+      SFX.ok(); buzz(30);
+      Promise.resolve(Profile.save(p)).then(function () { if (opt.onDone) opt.onDone(p); });
+    }
+    build();
+    setTimeout(function () { var n = $$('ge-name'); if (n && !n.value && mode !== 'edit') { try { n.focus({ preventScroll: true }); } catch (e) { } } }, 450);
+  }
+
+  /* open the card editor as an overlay (used by the profile sheet / header avatar) */
+  function edit(opt) {
+    css(); opt = opt || {}; var h = document.createElement('div'); h.className = 'ge-host'; h.id = 'ge-edit'; h.style.zIndex = 9200; document.body.appendChild(h);
+    function close() { if (h.parentNode) h.parentNode.removeChild(h); }
+    cardEditor(h, { mode: opt.mode || 'edit', onDone: function (p) { close(); if (opt.onDone) opt.onDone(p); }, onCancel: function () { close(); if (opt.onCancel) opt.onCancel(); } });
+  }
+
   function removeGate() { var g = $('gate'); if (g && g.parentNode) g.parentNode.removeChild(g); window.__gateDone = true; }
 
   /* ---------- entry point (called once from init) ---------- */
@@ -215,15 +377,11 @@
       Profile.mountHeader(); var p = Profile.get(); css();
       if (p && typeof state !== 'undefined' && state.tab === 'home' && typeof render === 'function') render();   // greet by name
       if (p) { showAccess(p, false); return; }
-      if (opt.hasData) {                       // existing user, profile never filled in
-        var g = $('gate'); if (g) g.innerHTML = '';
-        Profile.openEditor({ mode: 'existing', onDone: function (np) { showAccess(np, true); }, onCancel: removeGate });
-      } else {                                 // brand-new user
-        var g2 = $('gate'); if (g2) g2.innerHTML = '';
-        Profile.openEditor({ mode: 'new', onDone: function (np) { showAccess(np, true); } });
-      }
+      var g = $('gate'); if (!g) return; g.innerHTML = '';
+      var host = document.createElement('div'); host.className = 'ge-host'; g.appendChild(host);
+      cardEditor(host, { mode: opt.hasData ? 'existing' : 'new', onDone: function (np) { showAccess(np, true); }, onCancel: removeGate });
     }).catch(function (e) { console.error('gate failed', e); removeGate(); });
   }
 
-  window.Gate = { run: run, _show: showAccess };
+  window.Gate = { run: run, edit: edit, _show: showAccess };
 })();

@@ -1,6 +1,6 @@
-const CACHE_NAME = 'plate-progress-v59-access';
+const CACHE_NAME = 'plate-progress-v60-card';
 const APP_SHELL = [
-  './', './index.html', './manifest.json', './exercise-database.js', './stats3d.js', './chart-max.js?v=47', './strength-intelligence.js?v=2', './strength-ui.js?v=4', './report-engine.js?v=3', './report-weekly.js?v=1', './report-pdf.js?v=3', './home.js?v=6', './faces-set.js?v=1', './faces.js?v=1', './profile.js?v=1', './gate.js?v=1', './body.glb', './rest-monkey.jpg', './faces/set/01.jpg', './faces/set/02.jpg', './faces/set/03.jpg', './faces/set/04.jpg', './faces/set/05.jpg', './faces/set/06.jpg', './faces/set/07.jpg', './faces/set/08.jpg', './faces/set/09.jpg', './faces/set/10.jpg', './faces/set/11.jpg', './faces/set/12.jpg', './faces/set/13.jpg', './faces/set/14.jpg', './faces/set/15.jpg', './faces/set/16.jpg', './faces/set/17.jpg', './faces/set/18.jpg', './faces/set/19.jpg', './faces/set/20.jpg', './faces/set/21.jpg', './faces/set/22.jpg', './faces/set/23.jpg', './faces/set/24.jpg', './faces/set/25.jpg', './faces/set/26.jpg',
+  './', './index.html', './manifest.json', './exercise-database.js', './stats3d.js', './chart-max.js?v=47', './strength-intelligence.js?v=2', './strength-ui.js?v=4', './report-engine.js?v=3', './report-weekly.js?v=1', './report-pdf.js?v=3', './home.js?v=6', './faces-set.js?v=2', './faces.js?v=1', './profile.js?v=2', './gate.js?v=2', './body.glb', './rest-monkey.jpg', 
   './icon-192.png', './icon-512.png'
 ];
 

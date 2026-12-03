@@ -52,7 +52,7 @@
   function mountHeader() {
     var b = $('hdr-avatar'); if (!b) return;
     b.innerHTML = avatarHTML(34); b.setAttribute('aria-label', P ? 'Profile: ' + nameOf(P) : 'Set up profile');
-    b.onclick = function () { P ? openSheet() : openEditor({ mode: 'existing' }); };
+    b.onclick = function () { P ? openSheet() : (window.Gate && Gate.edit ? Gate.edit({ mode: 'existing' }) : openEditor({ mode: 'existing' })); };
   }
 
   /* ---------- css ---------- */
@@ -336,7 +336,7 @@
         (log.length ? log.map(function (e, i) { var realI = (p.bodyLog.length - 1 - i); return '<div class="pf-log"><span class="d">' + escH(e.date) + '</span><span class="v">' + [e.weightKg ? fmtW(e.weightKg, uw) : '', e.bodyFat != null ? e.bodyFat + ' %' : ''].filter(Boolean).join(' · ') + '</span><button data-del="' + realI + '" aria-label="Delete entry">✕</button></div>'; }).join('') : '') +
         '</div><div class="pf-foot"><button class="btn btn-block" id="pf-edit">Edit profile</button></div></div>';
       $('pf-x').onclick = close; $('pf-back').onclick = close;
-      $('pf-edit').onclick = function () { closeLayer(); openEditor({ mode: 'edit', onDone: function () { openSheet(); }, onCancel: function () { openSheet(); } }); };
+      $('pf-edit').onclick = function () { closeLayer(); var o = { mode: 'edit', onDone: function () { openSheet(); }, onCancel: function () { openSheet(); } }; if (window.Gate && Gate.edit) Gate.edit(o); else openEditor(o); };
       $('pf-lsave').onclick = function () {
         var w = numOrNull($('pf-lw').value), bf = numOrNull($('pf-lb').value), e = $('pf-le'); e.textContent = '';
         if (w !== null && !isNaN(w) && uw === 'lb') w = w / 2.20462;
