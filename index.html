@@ -47,7 +47,8 @@
 
   /* header */
   .topbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:16px 18px 14px;border-bottom:1px solid var(--border);}
-  .topbar-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+  .topbar-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .tb-right{display:flex;align-items:center;gap:8px;flex:none;}
   .topbar .eyebrow{font-size:11px;color:var(--text-faint);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:2px;}
   .topbar h1{font-size:20px;}
   .plate-rule{display:flex;align-items:center;gap:6px;margin-top:12px;}
@@ -655,15 +656,21 @@
 </head>
 <body>
 
+<div id="gate" aria-label="Plate &amp; Progress access" style="position:fixed;inset:0;z-index:9000;background:#121417;"><div class="g-boot" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#5D636B;font:500 13px Oswald,sans-serif;letter-spacing:.3em;text-transform:uppercase;">Plate &amp; Progress</div></div>
+<script>setTimeout(function(){var g=document.getElementById('gate');if(g&&!window.__gateOn&&g.parentNode)g.parentNode.removeChild(g);},7000);</script>
+
 <div class="topbar">
   <div class="topbar-row">
     <div>
       <div class="eyebrow" id="hdr-eyebrow">Plate &amp; Progress</div>
       <h1 id="hdr-title">Loading&hellip;</h1>
     </div>
+    <div class="tb-right">
     <button class="icon-btn" id="hdr-action" style="display:none;">
       <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
     </button>
+    <button class="avatar-btn" id="hdr-avatar" aria-label="Profile"></button>
+    </div>
   </div>
   <div class="plate-rule"><div class="line"></div><div class="dot" data-dot="0"></div><div class="dot" data-dot="1"></div><div class="dot" data-dot="2"></div><div class="dot" data-dot="3"></div><div class="dot" data-dot="4"></div><div class="line"></div></div>
 </div>
@@ -704,7 +711,11 @@
 <script src="report-engine.js?v=3"></script>
 <script src="report-weekly.js?v=1"></script>
 <script src="report-pdf.js?v=3"></script>
-<script src="home.js?v=4"></script>
+<script src="home.js?v=6"></script>
+<script src="faces-set.js?v=1"></script>
+<script src="faces.js?v=1"></script>
+<script src="profile.js?v=1"></script>
+<script src="gate.js?v=1"></script>
 <script>
 /* ============ STATE ============ */
 let DB = { splits: [], exercises: [], sets: [], exerciseClassificationOverrides: {}, exerciseDatabase: null };
@@ -946,7 +957,7 @@ async function save(key){
   catch(err){ console.error('IndexedDB save failed',err); toast('Save failed — try again'); }
 }
 async function exportBackup(){
-  const backup={version:2,app:'Plate & Progress',exportedAt:new Date().toISOString(),data:DB};
+  const backup={version:2,app:'Plate & Progress',exportedAt:new Date().toISOString(),data:DB,profile:(window.Profile&&Profile.get())||null};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a'); a.href=url; a.download='plate-progress-backup-'+todayStr()+'.json'; a.click();
@@ -962,7 +973,9 @@ function importBackup(){
       if(!confirm('Import this backup and replace the current local data?')) return;
       DB={splits:parsed.data.splits,exercises:parsed.data.exercises,sets:parsed.data.sets,exerciseClassificationOverrides:parsed.data.exerciseClassificationOverrides||{},exerciseDatabase:parsed.data.exerciseDatabase||null};
       await Promise.all(['splits','exercises','sets','exerciseClassificationOverrides'].map(save));
-      await idbSet('exerciseDatabase',DB.exerciseDatabase); render(); toast('Backup imported');
+      await idbSet('exerciseDatabase',DB.exerciseDatabase);
+      if(parsed.profile&&window.Profile){ await Profile.save(parsed.profile); }
+      render(); toast('Backup imported');
     }catch(err){ console.error(err); toast('Invalid backup file'); }
   }; input.click();
 }
@@ -5044,6 +5057,9 @@ function installBackGuard(){
   render();
   if(typeof sharedText==='string') openSplitPreview(sharedText);
   else if(sharedText===false) toast("Couldn't read the shared file", 3200);
+  // Access gate: runs once per cold open only (no visibility/pageshow hooks anywhere).
+  try{ if(window.Gate) Gate.run({hasData: DB.sets.length>0 || DB.splits.length>0}); else { const g=document.getElementById('gate'); if(g) g.remove(); } }
+  catch(err){ console.error(err); const g=document.getElementById('gate'); if(g) g.remove(); }
 })();
 </script>
 </body>

@@ -274,6 +274,20 @@
       '.hm-seg .lk svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.2;flex:none;}',
       '.hm-seg.lock b{color:var(--text-dim);}',
       '.hm-btn .cd{font-family:var(--font-mono);font-variant-numeric:tabular-nums;}',
+      '.hm-sheet-h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin:16px 0 4px;font-weight:700;}',
+      '.hm-next{border:1px dashed var(--accent-dim);background:rgba(232,179,44,.06);border-radius:var(--radius);padding:12px 14px;text-align:center;}',
+      '.hm-next-h{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);font-weight:700;}',
+      '.hm-next-h svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2;}',
+      '.hm-next-w{font-size:15px;font-weight:700;margin:6px 0 2px;}',
+      '.hm-next-c .cd{font-family:var(--font-mono);font-size:26px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}',
+      '.hm-next-s{font-size:11.5px;color:var(--text-dim);margin-top:4px;line-height:1.4;}',
+      '.hm-wrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);}',
+      '.hm-wrow .t{flex:1;min-width:0;}',
+      '.hm-wrow b{display:block;font-size:14px;}',
+      '.hm-wrow small{display:block;font-size:11px;color:var(--text-dim);margin-top:2px;line-height:1.35;}',
+      '.hm-wrow .hm-btn{width:auto;flex:none;padding:9px 13px;font-size:12.5px;margin:0;}',
+      '.hm-wrow .pill,.hm-sheet .pill{background:var(--accent);color:#1a1405;font-style:normal;font-weight:800;font-size:9.5px;letter-spacing:.08em;padding:2px 6px;border-radius:99px;vertical-align:middle;}',
+      '.hm-empty{font-size:12.5px;color:var(--text-dim);line-height:1.5;margin:8px 0 0;}',
       '.hm-sheet-t{font-size:20px;margin:2px 0 2px;}',
       '.hm-sheet-s{font-size:12px;color:var(--text-dim);margin:0 0 14px;}',
       '.hm-opt{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;}',
@@ -304,7 +318,8 @@
     var today = todayStr(), split = activeSplit();
     var hr = new Date().getHours();
     var hello = hr < 5 ? 'Still up' : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : hr < 22 ? 'Good evening' : 'Good night';
-    setHeader(hello, 'Home', null, null);
+    var nm = window.Profile && Profile.nameOf ? Profile.nameOf() : '';
+    setHeader(nm ? hello + ', ' + nm : hello, 'Home', null, null);
     var main = document.getElementById('main');
 
     if (!split) {
@@ -502,16 +517,20 @@
   }
 
   function reportCard(rep) {
-    var ready = workingCount() >= MIN_SETS, wk = weekInfo(todayStr()), line = '';
+    var ready = workingCount() >= MIN_SETS, today = todayStr(), list = weeksList(today, 8), open = list.filter(function (r) { return r.ready; }), newest = open[0], line = '';
     if (ready) {
-      if (wk.last.ready && DB_META.weeklySeen !== wk.last.key) line = '<div class="hm-wk new"><span class="pill">NEW</span><span>Weekly report for ' + wk.last.label + ' is ready</span></div>';
-      else line = '<div class="hm-wk">' + I.lock + '<span>Next weekly report opens in</span>' + cd(wk.this.unlock) + '</div>';
+      if (newest && DB_META.weeklySeen !== newest.key) line = '<div class="hm-wk new"><span class="pill">NEW</span><span>Weekly report for ' + newest.label + ' is ready</span></div>';
+      else { var nx = nextWeek(today); line = '<div class="hm-wk">' + I.lock + '<span>Next weekly report opens in</span>' + cd(nx.unlock) + '</div>'; }
     }
-    var tags = ready ? '<span class="hm-chip">Overall</span><span class="hm-chip">Weekly</span><span class="hm-chip">science-based advice</span><span class="hm-chip">next-week targets</span>' : '';
-    return '<div class="hm-card hm-report hm-in"><div class="hm-eyebrow"><span>Coaching report</span><small>PDF · works offline</small></div><h3>Your report, written from your own sets</h3>' +
-      '<p>' + (ready ? 'Pick an overall report on your whole training, or a weekly report that opens when the week ends and compares it with the week before. Advice follows hypertrophy research.' : 'Log a couple of sets and the report unlocks. It reads every graph in the app and tells you what to do next.') + '</p>' +
-      '<div class="hm-rtags">' + tags + '</div>' + line +
-      '<button class="hm-btn ' + (ready ? 'shine' : '') + '" id="hm-report" ' + (ready ? '' : 'disabled') + '>' + I.dl + '<span>' + (ready ? 'Get my report' : 'Log a couple of sets to unlock') + '</span></button>' +
+    var lock = '<button class="hm-btn ghost" disabled>' + I.lock + '<span>Log a couple of sets to unlock</span></button>';
+    return '<div class="hm-card hm-report hm-in"><div class="hm-eyebrow"><span>Reports</span><small>PDF · works offline</small></div><h3>Your reports</h3>' +
+      '<p>Written from your own sets, with advice based on muscle-building research.</p>' +
+      '<div class="hm-opt"><div class="hm-opt-h"><span class="hm-opt-i">∑</span><div><b>Overall report</b><small>Your whole training so far</small></div></div>' +
+      '<p>Consistency, muscle balance, effort, every main lift, a reading of every graph, and your top 3 priorities with do and don’t lists.</p>' +
+      (ready ? '<button class="hm-btn shine" id="hm-overall">' + I.dl + '<span>Download overall report</span></button>' : lock) + '</div>' +
+      '<div class="hm-opt"><div class="hm-opt-h"><span class="hm-opt-i">7</span><div><b>Weekly report</b><small>One finished week vs the week before</small></div></div>' + line +
+      '<p>Split day by day, muscle by muscle, lift progress and next-week targets. Opens on the week’s last day.</p>' +
+      (ready ? '<button class="hm-btn" id="hm-weekly">' + I.dl + '<span>Weekly reports' + (open.length ? ' · ' + open.length + ' ready' : '') + '</span></button>' : lock) + '</div>' +
       '<div class="hm-fine">Based on your logged training only. Not medical advice.</div></div>';
   }
 
@@ -577,7 +596,8 @@
         goToTab('progress');
       };
     });
-    var rb = $('hm-report'); if (rb && !rb.disabled) rb.onclick = function () { openReportSheet(); };
+    var ro = $('hm-overall'); if (ro) ro.onclick = function () { downloadReport('overall', null, ro, null); };
+    var rw = $('hm-weekly'); if (rw) rw.onclick = function () { openWeeklySheet(); };
   }
 
   function sessionOn(date, sessions) { return sessions.filter(function (s) { return s.date === date; })[0] || null; }
@@ -605,19 +625,29 @@
   function workingCount(a, b) {
     return DB.sets.filter(function (x) { if (isWarmupSet(x) || !isCountedLoggedSet(x)) return false; if (a == null) return true; var n = dnum(x.date); return n >= a && n <= b; }).length;
   }
-  function unlockMs(W0) { var q = dstr(W0 + 7).split('-'); return new Date(+q[0], +q[1] - 1, +q[2], 0, 0, 0).getTime(); }   // local midnight after Sunday
+  function unlockMs(W0) { var q = dstr(W0 + 6).split('-'); return new Date(+q[0], +q[1] - 1, +q[2], 0, 0, 0).getTime(); }   // a week's report opens on its last day (Sunday 00:00 local)
   function fmtCd(ms) {
     if (ms < 0) ms = 0; var t = Math.floor(ms / 1000), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
     return d > 0 ? d + 'd ' + pad2(h) + 'h ' + pad2(m) + 'm' : pad2(h) + ':' + pad2(m) + ':' + pad2(sec);
   }
-  function weekInfo(today) {
-    var W0 = weekStart(dnum(today)), out = {}, now = Date.now();
-    [['this', W0], ['last', W0 - 7]].forEach(function (p) {
-      var a = p[1], b = a + 6, fa = fmtDate(dstr(a)), fb = fmtDate(dstr(b)), unlock = unlockMs(a), n = workingCount(a, b);
-      out[p[0]] = { start: a, end: b, key: dstr(a), sets: n, unlock: unlock, locked: now < unlock, ready: now >= unlock && n >= MIN_SETS,
-        label: fa + ' – ' + (fa.split(' ')[0] === fb.split(' ')[0] ? fb.split(' ').slice(1).join(' ') : fb) };
-    });
+  function workingDays(a, b) {
+    var m = {}; DB.sets.forEach(function (x) { if (isWarmupSet(x) || !isCountedLoggedSet(x)) return; var n = dnum(x.date); if (n >= a && n <= b) m[x.date] = 1; }); return Object.keys(m).length;
+  }
+  function weekRow(W0, now) {
+    var b = W0 + 6, fa = fmtDate(dstr(W0)), fb = fmtDate(dstr(b)), unlock = unlockMs(W0), n = workingCount(W0, b);
+    return { start: W0, key: dstr(W0), sets: n, sessions: workingDays(W0, b), unlock: unlock, locked: now < unlock, ready: now >= unlock && n >= MIN_SETS,
+      label: fa + ' – ' + (fa.split(' ')[0] === fb.split(' ')[0] ? fb.split(' ').slice(1).join(' ') : fb), openDay: fmtDate(dstr(b)) };
+  }
+  // newest first: [this week, last week, ...]
+  function weeksList(today, count) {
+    var W0 = weekStart(dnum(today)), now = Date.now(), out = [];
+    for (var k = 0; k < (count || 8); k++) out.push(weekRow(W0 - 7 * k, now));
     return out;
+  }
+  // the next week whose report has not opened yet (this week, or next week once this one has opened)
+  function nextWeek(today) {
+    var W0 = weekStart(dnum(today)), now = Date.now(), r = weekRow(W0, now);
+    return r.locked ? r : weekRow(W0 + 7, now);
   }
   function tick() {
     var els = document.querySelectorAll('[data-cd]');
@@ -631,56 +661,51 @@
   // user already allowed them) once per finished week that has enough sets.
   function checkWeeklyReady() {
     try {
-      var wk = weekInfo(todayStr()), last = wk.last;
-      if (last.ready && DB_META.weeklyNotified !== last.key) {
-        DB_META.weeklyNotified = last.key; Promise.resolve(saveMeta());
-        var msg = 'Your weekly report for ' + last.label + ' is ready';
-        setTimeout(function () { toast(msg + ' · open Home → Get my report', 4200); }, 700);
+      var today = todayStr(), list = weeksList(today, 8), newest = list.filter(function (r) { return r.ready; })[0];
+      if (newest && DB_META.weeklyNotified !== newest.key) {
+        DB_META.weeklyNotified = newest.key; Promise.resolve(saveMeta());
+        var msg = 'Your weekly report for ' + newest.label + ' is ready';
+        setTimeout(function () { toast(msg + ' · Home → Reports', 4200); }, 700);
         if (window.Notification && Notification.permission === 'granted') { try { new Notification('Plate & Progress', { body: msg }); } catch (e) { } }
       }
       clearTimeout(unlockTimer);
-      var next = wk.this.unlock - Date.now();
-      if (next > 0 && next < 2147483000) unlockTimer = setTimeout(function () { reportCache = { key: null, rep: null }; if (state.tab === 'home') render(); else checkWeeklyReady(); }, next + 400);
+      var wait = nextWeek(today).unlock - Date.now();
+      if (wait > 0 && wait < 2147483000) unlockTimer = setTimeout(function () { if (state.tab === 'home') render(); else checkWeeklyReady(); }, wait + 400);
     } catch (e) { }
   }
 
-  function openReportSheet() {
-    var today = todayStr(), wk = weekInfo(today), total = workingCount();
-    var overallOk = total >= MIN_SETS;
-    var pick = wk.last.ready ? 'last' : 'this';
-    if (wk.last.ready && DB_META.weeklySeen !== wk.last.key) { DB_META.weeklySeen = wk.last.key; Promise.resolve(saveMeta()); }
-    var root = document.getElementById('modal-root');
-    function close() { clearInterval(cdTimer); cdTimer = null; root.innerHTML = ''; if (state.tab === 'home') { reportCache = { key: null, rep: null }; render(); } }
+  function openWeeklySheet() {
+    var today = todayStr(), root = document.getElementById('modal-root'), list0 = weeksList(today, 8);
+    var newest = list0.filter(function (r) { return r.ready; })[0];
+    if (newest && DB_META.weeklySeen !== newest.key) { DB_META.weeklySeen = newest.key; Promise.resolve(saveMeta()); }
+    function close() { clearInterval(cdTimer); cdTimer = null; root.innerHTML = ''; if (state.tab === 'home') render(); }
     function paint() {
-      var chip = function (k, name) {
-        var w = wk[k], dis = !w.locked && w.sets < MIN_SETS;
-        var sub = w.locked ? '<small class="lk">' + I.lock + 'Opens in ' + cd(w.unlock) + '</small>' : '<small>' + (dis ? 'needs ' + MIN_SETS + ' sets' : plural(w.sets, 'set') + ' logged') + '</small>';
-        return '<button class="hm-seg' + (pick === k ? ' on' : '') + (w.locked ? ' lock' : '') + '" data-wk="' + k + '" ' + (dis ? 'disabled' : '') + '><b>' + name + '</b><small>' + w.label + '</small>' + sub + '</button>';
-      };
-      var sel = wk[pick], wBtn = sel.locked ? '<button class="hm-btn ghost" id="hm-go-weekly" disabled>' + I.lock + '<span>Unlocks in ' + cd(sel.unlock) + '</span></button>'
-        : '<button class="hm-btn" id="hm-go-weekly" ' + (sel.sets >= MIN_SETS ? '' : 'disabled') + '>' + I.dl + '<span>Download weekly report</span></button>';
-      root.innerHTML = '<div class="modal-overlay" id="m-overlay"><div class="modal-sheet hm-sheet" role="dialog" aria-label="Choose a report">' +
+      var list = weeksList(today, 8), ready = list.filter(function (r) { return r.ready; }), nx = nextWeek(today);
+      var need = nx.sets < MIN_SETS ? 'Log ' + MIN_SETS + '+ sets this week to get it' : plural(nx.sets, 'set') + ' logged so far';
+      var nextBox = '<div class="hm-next"><div class="hm-next-h">' + I.lock + '<span>Next report</span></div>' +
+        '<div class="hm-next-w">' + nx.label + '</div><div class="hm-next-c">' + cd(nx.unlock) + '</div>' +
+        '<div class="hm-next-s">Opens on its last day, Sunday ' + nx.openDay + ' · ' + need + '</div></div>';
+      var rows = ready.map(function (r, i) {
+        var isNew = r.key === (newest && newest.key) && i === 0;
+        var open = (r.start + 6) >= dnum(today);
+        return '<div class="hm-wrow"><div class="t"><b>' + r.label + (i === 0 && isNew ? ' <em class="pill">NEW</em>' : '') + '</b><small>' + plural(r.sets, 'set') + ' · ' + plural(r.sessions, 'session') + (open ? ' · log Sunday’s workout first to include it' : '') + '</small></div>' +
+          '<button class="hm-btn small" data-wk="' + r.key + '">' + I.dl + '<span>Download</span></button></div>';
+      }).join('');
+      var firstOpens = !ready.length ? '<p class="hm-empty">No weekly report is open yet. Your first one opens on ' + nx.openDay + ' once you have logged ' + MIN_SETS + '+ sets that week.</p>' : '';
+      root.innerHTML = '<div class="modal-overlay" id="m-overlay"><div class="modal-sheet hm-sheet" role="dialog" aria-label="Weekly reports">' +
         '<div class="modal-close-row"><button class="icon-btn" id="m-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg></button></div>' +
-        '<h2 class="hm-sheet-t">Which report?</h2><p class="hm-sheet-s">Both are PDFs built on your device from your logged sets.</p>' +
-        '<div class="hm-opt"><div class="hm-opt-h"><span class="hm-opt-i">∑</span><div><b>Overall report</b><small>Your whole training so far</small></div></div>' +
-        '<p>Consistency, muscle balance, effort, every main lift, a reading of every graph, and your top 3 priorities with do and don’t lists.</p>' +
-        '<button class="hm-btn ' + (overallOk ? '' : 'ghost') + '" id="hm-go-overall" ' + (overallOk ? '' : 'disabled') + '>' + I.dl + '<span>' + (overallOk ? 'Download overall report' : 'Log a couple of sets to unlock') + '</span></button></div>' +
-        '<div class="hm-opt"><div class="hm-opt-h"><span class="hm-opt-i">7</span><div><b>Weekly report</b><small>A finished week vs the one before it</small></div></div>' +
-        '<p>Split day by day and muscle by muscle, lift progress, effort, plus targets for next week. A week’s report opens when that week ends (Sunday night).</p>' +
-        '<div class="hm-segs">' + chip('this', 'This week') + chip('last', 'Last week') + '</div>' + wBtn + '</div>' +
-        '</div></div>';
+        '<h2 class="hm-sheet-t">Weekly reports</h2><p class="hm-sheet-s">Each week’s report opens on its last day (Sunday) and stays here to re-download.</p>' +
+        nextBox + '<h4 class="hm-sheet-h">Available now</h4>' + (rows || firstOpens) + '</div></div>';
       document.getElementById('m-close').onclick = close;
       document.getElementById('m-overlay').onclick = function (e) { if (e.target.id === 'm-overlay') close(); };
-      document.querySelectorAll('.hm-seg').forEach(function (b) { b.onclick = function () { if (b.disabled) return; pick = b.dataset.wk; paint(); }; });
-      var o = document.getElementById('hm-go-overall'); if (o && !o.disabled) o.onclick = function () { downloadReport('overall', null, o, close); };
-      var w = document.getElementById('hm-go-weekly'); if (w && !w.disabled) w.onclick = function () { downloadReport('weekly', pick, w, close); };
+      document.querySelectorAll('.hm-wrow .hm-btn').forEach(function (b) { b.onclick = function () { downloadReport('weekly', b.dataset.wk, b, null); }; });
       startTicker();
     }
     paint();
   }
 
   function downloadReport(kind, which, btn, done) {
-    if (kind === 'weekly') { var wi = weekInfo(todayStr())[which]; if (!wi || wi.locked || wi.sets < MIN_SETS) { toast('That weekly report isn’t open yet', 2200); return; } }
+    if (kind === 'weekly') { var wi = weekRow(dnum(which), Date.now()); if (!wi.ready) { toast('That weekly report isn’t open yet', 2200); return; } }
     var label = btn.querySelector('span'), old = label.textContent;
     btn.classList.add('busy'); label.textContent = 'Building your report…';
     setTimeout(function () {                      // let the button repaint before the (synchronous) build
@@ -688,7 +713,7 @@
         Promise.resolve(kind === 'overall' && typeof idbGet === 'function' ? idbGet('strengthIntelligence') : null).catch(function () { return null; }).then(function (si) {
           var ctx = homeCtx(), bytes, name;
           if (kind === 'weekly') {
-            var rep = ReportWeekly.build(ctx, { which: which });
+            var rep = ReportWeekly.build(ctx, { weekStart: which });
             bytes = ReportPDF.renderWeekly(rep); name = 'plate-progress-weekly-report-' + rep.weekStart + '.pdf';
           } else {
             ctx.forecastLog = si && si.forecasts ? si.forecasts : [];
@@ -700,7 +725,7 @@
           setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
           btn.classList.remove('busy'); btn.classList.add('ok'); label.textContent = 'Report downloaded';
           toast((kind === 'weekly' ? 'Weekly' : 'Overall') + ' report saved as PDF', 2200); confetti(btn);
-          setTimeout(function () { if (done) done(); }, 1100);
+          setTimeout(function () { if (done) done(); else { btn.classList.remove('ok'); label.textContent = old; } }, done ? 1100 : 1700);
         }).catch(fail);
       } catch (e) { fail(e); }
       function fail(e) { console.error('Report failed', e); btn.classList.remove('busy'); label.textContent = old; toast('Couldn’t build the report', 2600); }

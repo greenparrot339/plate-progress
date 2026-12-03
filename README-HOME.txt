@@ -40,7 +40,7 @@ UPDATE 3 - ROTATION, LOCKED WEEKLY REPORT
   default day): the day after your last logged day is due the next day, and so on. A skipped day is
   "missed" (Home shows "Missed Lower 1 yesterday - Do it today instead") and today shows the day after
   it. After a break longer than one full cycle it falls back to "the day after the last logged one".
-- Weekly report opens when its week ends (Monday 00:00 local). The Home report card and the chooser sheet show
+- (superseded by UPDATE 6) Weekly report opens when its week ends (Monday 00:00 local). The Home report card and the chooser sheet show
   a live countdown while it is locked. When it opens: a toast, a NEW badge on the report card (cleared
   once you open the chooser), and an OS notification only if you had already allowed notifications.
 - All reports unlock after 2 logged working sets (warm-ups do not count). Overall reports built from
@@ -53,3 +53,26 @@ UPDATE 4 - TODAY CARD
 
 UPDATE 5 - REST DAY
 - Log tab rest day shows the sleeping-monkey photo (rest-monkey.jpg) in a night-sky frame: breathing, floating Zs, snore bubble, twinkling stars, rocking moon, rotating goofy captions, a fake "rebuild" bar, and tap-to-poke (bubble lines escalate). Respects reduced motion. Cache v57-monkey.
+
+UPDATE 6 - REPORTS SECTION
+- Home now has a "Reports" section: Overall report (one-tap download) and, under it, Weekly report ->
+  "Weekly reports" popup.
+- A week's report opens on the week's LAST DAY (Sunday 00:00 local) once that week has 2+ working sets.
+  Generate it on Sunday after your session to include it; every week stays listed to re-download.
+- Popup: "Next report" box with a live countdown, then "Available now" (up to 8 weeks, newest first,
+  NEW tag on the unseen one) each with its own Download button.
+- Ready toast / NEW badge fire when a week opens. Cache v58-reports.
+
+
+UPDATE 7 - ACCESS CARD + PROFILE
+- New files: gate.js, profile.js, faces.js, faces-set.js, faces/set/*.jpg (your face pictures), tools/install_faces.py.
+- Gate shows ONLY on a cold open (page load). Navigating, backgrounding or returning never re-shows it.
+  New user: setup wizard (name, face, body stats, plan) -> card issued -> swipe -> ACCESS GRANTED -> Home.
+  Existing user without a profile: one-time popup (can tap Later; asked again next open until saved, never again after).
+  Returning user: card -> swipe. Card can be dragged anywhere; slide it through the reader in ~0.3-1.5 s.
+  "Tap to scan instead" and Enter on the card are the no-drag fallbacks.
+- Faces: the picker cycles through all faces; the "your own photo" slot only appears after every face was viewed.
+- Header avatar opens the profile sheet (edit, body log, BMI/lean mass, weight trend). Name appears in the Home greeting.
+- Profile is included in Export/Import backup.
+- TO SWAP FACES: python3 tools/install_faces.py <folder of images>, then paste the printed ./faces/set/NN.jpg lines
+  into APP_SHELL in sw.js and bump the cache name.

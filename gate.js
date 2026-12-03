@@ -1,0 +1,229 @@
+/* ============================================================
+   Plate & Progress — ACCESS GATE
+   ------------------------------------------------------------
+   Shown ONCE per cold open of the app (page load). It is never re-triggered by
+   navigating inside the app or returning from the background — there are no
+   visibility/pageshow listeners here on purpose.
+
+   Flows
+     • new user (no profile, no data)  → setup wizard → card is issued → swipe → ACCESS GRANTED
+     • existing user, no profile yet   → one-time "fill in your profile" popup (can say Later;
+                                          once saved it is never asked again) → card → swipe
+     • returning user                  → card → swipe → ACCESS GRANTED
+   The card can be dragged anywhere on screen; slide it through the reader at a steady speed.
+   ============================================================ */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var MIN_MS = 280, MAX_MS = 1500, started = false;
+  function reduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+  /* ---------- tiny sound kit (WebAudio, no files) ---------- */
+  var ac = null, muted = false;
+  try { muted = localStorage.getItem('pp-gate-mute') === '1'; } catch (e) { }
+  function actx() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (ac && ac.state === 'suspended') { try { ac.resume(); } catch (e) { } } return ac; }
+  function tone(f, d, type, g, at) {
+    if (muted) return; var a = actx(); if (!a) return; var t = a.currentTime + (at || 0), o = a.createOscillator(), v = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g || 0.08, t + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(v); v.connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  var SFX = {
+    tick: function () { tone(880, 0.05, 'square', 0.03); },
+    ok: function () { tone(660, 0.12, 'sine', 0.09); tone(990, 0.28, 'sine', 0.09, 0.1); },
+    bad: function () { tone(180, 0.22, 'sawtooth', 0.07); tone(140, 0.25, 'sawtooth', 0.07, 0.12); }
+  };
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
+
+  /* ---------- css ---------- */
+  function css() {
+    if ($('gt-css')) return; var st = document.createElement('style'); st.id = 'gt-css';
+    st.textContent = [
+      '#gate{position:fixed;inset:0;z-index:9000;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1d2229 0%,#121417 60%);color:var(--text);font-family:var(--font-body,Inter,sans-serif);touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .45s ease,transform .45s ease;}',
+      '#gate.out{opacity:0;transform:scale(1.04);pointer-events:none;}',
+      '#gate::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(70% 60% at 50% 40%,#000 30%,transparent 100%);-webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000 30%,transparent 100%);}',
+      '.g-boot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-display,Oswald,sans-serif);letter-spacing:.3em;text-transform:uppercase;color:var(--text-faint);font-size:13px;animation:gPulse 1.4s ease infinite;}',
+      '@keyframes gPulse{50%{opacity:.35}}',
+      '.g-top{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 18px 0;display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono,monospace);font-size:11px;letter-spacing:.14em;color:var(--text-faint);text-transform:uppercase;z-index:2;}',
+      '.g-top b{color:var(--accent);font-weight:700;}',
+      '.g-mute{background:none;border:1px solid var(--border);color:var(--text-dim);border-radius:99px;padding:5px 11px;font:inherit;font-size:10.5px;letter-spacing:.1em;}',
+      /* reader */
+      '.g-reader{position:absolute;left:0;right:0;margin:0 auto;width:min(92vw,400px);border-radius:20px;background:linear-gradient(180deg,#2a2f37,#1b1e23);border:1px solid #3a4049;box-shadow:0 22px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);padding:14px 14px 16px;}',
+      '.g-reader::before,.g-reader::after{content:"";position:absolute;top:10px;width:7px;height:7px;border-radius:50%;background:#12151a;box-shadow:inset 0 1px 1px rgba(255,255,255,.12);}.g-reader::before{left:10px}.g-reader::after{right:10px}',
+      '.gr-screen{height:58px;border-radius:10px;background:#0b0d10;border:1px solid #000;box-shadow:inset 0 0 22px rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono,monospace);font-size:14px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;text-align:center;padding:0 10px;position:relative;overflow:hidden;text-shadow:0 0 10px currentColor;line-height:1.25;z-index:8;}',
+      '.gr-screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);pointer-events:none;}',
+      '.gr-screen.bad{color:#ef7a6a;animation:gShake .35s;}.gr-screen.good{color:#6fcf97;font-size:17px;}',
+      '@keyframes gShake{20%{transform:translateX(-6px)}50%{transform:translateX(6px)}80%{transform:translateX(-3px)}}',
+      '.gr-row{display:flex;align-items:center;gap:10px;margin-top:12px;}',
+      '.gr-led{width:11px;height:11px;border-radius:50%;background:#3a2a07;box-shadow:inset 0 0 3px #000;flex:none;transition:all .2s;}',
+      '.gr-led.amber{background:var(--accent);box-shadow:0 0 10px var(--accent);animation:gPulse 1.1s ease infinite;}.gr-led.red{background:#ef5a4a;box-shadow:0 0 12px #ef5a4a;}.gr-led.green{background:#6fcf97;box-shadow:0 0 14px #6fcf97;}',
+      '.gr-rail{position:relative;flex:1;height:54px;border-radius:12px;background:#0d0f12;box-shadow:inset 0 3px 8px #000,0 1px 0 rgba(255,255,255,.07);overflow:hidden;}',
+      '.gr-rail::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:repeating-linear-gradient(90deg,#3d444d 0 8px,transparent 8px 16px);opacity:.7;}',
+      '.gr-rail .ch{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;color:#59616b;font-size:20px;letter-spacing:6px;padding:0 18px;opacity:.9;}',
+      '.gr-rail.hint .ch{animation:gRun 1.6s linear infinite;}@keyframes gRun{0%{opacity:.25}50%{opacity:1;color:var(--accent)}100%{opacity:.25}}',
+      '.gr-lab{position:absolute;left:0;right:0;bottom:-1px;text-align:center;font-size:8.5px;letter-spacing:.3em;color:#4a525c;text-transform:uppercase;font-family:var(--font-mono,monospace);}',
+      /* card */
+      '.g-card{position:absolute;left:0;top:0;z-index:5;border-radius:16px;padding:12px 14px;cursor:grab;touch-action:none;outline:none;will-change:transform;',
+      'background:linear-gradient(135deg,#2c323b 0%,#1f2328 55%,#2a2f37 100%);border:1.5px solid var(--accent);box-shadow:0 18px 38px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.5),0 0 26px rgba(232,179,44,.13);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;}',
+      '.g-card.drag{cursor:grabbing;box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 34px rgba(232,179,44,.25);}',
+      '.g-card.slot{box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 30px rgba(232,179,44,.3);}',
+      '.g-card:focus-visible{box-shadow:0 0 0 3px var(--accent);}',
+      '.g-card.bob{animation:gBob 2.4s ease-in-out infinite;}@keyframes gBob{50%{margin-top:-7px}}',
+      '.g-card.pop{animation:gCardIn .55s cubic-bezier(.2,1.3,.3,1) both;}@keyframes gCardIn{from{opacity:0;transform:scale(.7) translateY(30px)}}',
+      '.g-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.08) 48%,transparent 60%);transform:translateX(-120%);animation:gShine 4s ease-in-out infinite;pointer-events:none;}@keyframes gShine{55%,100%{transform:translateX(120%)}}',
+      '.gc-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-display,Oswald,sans-serif);text-transform:uppercase;letter-spacing:.16em;font-size:10.5px;color:var(--text-dim);}',
+      '.gc-top b{color:var(--accent);}',
+      '.gc-plate{display:inline-flex;gap:2px;align-items:center;margin-right:6px;vertical-align:-2px}.gc-plate i{display:block;width:3px;border-radius:1px;background:var(--accent)}',
+      '.gc-main{display:flex;gap:12px;align-items:center;min-height:0;}',
+      '.gc-photo{width:30%;aspect-ratio:1;max-width:96px;border-radius:14px;overflow:hidden;border:2px solid var(--accent);flex:none;background:#22262c;}',
+      '.gc-photo .face{width:100%;height:100%;border-radius:0;}',
+      '.gc-info{min-width:0;flex:1;}',
+      '.gc-name{font-family:var(--font-display,Oswald,sans-serif);font-size:23px;line-height:1.05;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.gc-id{font-family:var(--font-mono,monospace);font-size:10.5px;color:var(--text-faint);letter-spacing:.12em;margin:3px 0 7px;}',
+      '.gc-stats{display:flex;flex-wrap:wrap;gap:5px;}.gc-stats span{font-family:var(--font-mono,monospace);font-size:10.5px;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.06);color:var(--text);}.gc-stats span.g{color:var(--accent);background:rgba(232,179,44,.12);}',
+      '.gc-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;}',
+      '.gc-bar svg{height:24px;flex:1;min-width:0;}.gc-bar small{font-family:var(--font-mono,monospace);font-size:9px;letter-spacing:.2em;color:var(--text-faint);flex:none;}',
+      /* bottom area */
+      '.g-help{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;z-index:2;font-size:12px;color:var(--text-faint);line-height:1.6;padding:0 20px;}',
+      '.g-help button{background:none;border:0;color:var(--text-dim);text-decoration:underline;font:inherit;padding:6px 10px;}',
+      '.g-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(111,207,151,.38),transparent 60%);opacity:0;pointer-events:none;z-index:6;}',
+      '.g-flash.on{animation:gFlash .9s ease both;}@keyframes gFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}',
+      '.g-card.gone{animation:gGone .5s ease both;pointer-events:none;}@keyframes gGone{to{opacity:0;transform:scale(1.15);filter:blur(4px)}}',
+      '@media (prefers-reduced-motion:reduce){.g-card.bob,.g-card::after,.gr-rail.hint .ch,.g-boot{animation:none!important}#gate{transition:none}}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  /* ---------- card markup ---------- */
+  function barcode(seed) {
+    var h = 0; for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    var x = 0, o = ''; for (var k = 0; k < 46; k++) { h = (h * 1103515245 + 12345) >>> 0; var w = 1 + (h >>> 16) % 3; if (k % 2 === 0) o += '<rect x="' + x + '" y="0" width="' + w + '" height="24" fill="#9A9FA6"/>'; x += w + 1; }
+    return '<svg viewBox="0 0 ' + x + ' 24" preserveAspectRatio="none" aria-hidden="true">' + o + '</svg>';
+  }
+  function cardHTML(p) {
+    var u = p.units || {}, chips = [];
+    if (p.heightCm) chips.push(Profile.fmtH(p.heightCm, u.height));
+    if (p.weightKg) chips.push(Profile.fmtW(p.weightKg, u.weight));
+    if (p.bodyFat != null) chips.push(p.bodyFat + '% BF');
+    if (p.goal && Profile.GOALS[p.goal]) chips.push('<span class="g">' + esc(Profile.GOALS[p.goal]) + '</span>');
+    var s = chips.map(function (c) { return c.indexOf('<span') === 0 ? c : '<span>' + esc(c) + '</span>'; }).join('');
+    return '<div class="gc-top"><span><span class="gc-plate"><i style="height:12px"></i><i style="height:8px"></i></span>Plate &amp; Progress</span><b>Lifter</b></div>' +
+      '<div class="gc-main"><div class="gc-photo">' + Profile.avatarHTML(0, p) + '</div><div class="gc-info"><div class="gc-name">' + esc(p.name) + '</div><div class="gc-id">' + esc(p.id || 'PP-0000') + '</div><div class="gc-stats">' + s + '</div></div></div>' +
+      '<div class="gc-bar">' + barcode(p.id || p.name) + '<small>SWIPE ▸</small></div>';
+  }
+
+  /* ---------- the access screen ---------- */
+  function showAccess(p, fresh) {
+    css(); var g = $('gate'); if (!g) return;
+    window.__gateOn = true;
+    var W = window.innerWidth, H = window.innerHeight;
+    g.innerHTML = '<div class="g-top"><span>Access <b>control</b></span><button class="g-mute" id="g-mute" aria-label="Toggle sound">' + (muted ? 'SOUND OFF' : 'SOUND ON') + '</button></div>' +
+      '<div class="g-reader" id="g-reader"><div class="gr-screen" id="g-screen">Please swipe card</div>' +
+      '<div class="gr-row"><i class="gr-led amber" id="g-led"></i><div class="gr-rail hint" id="g-rail"><div class="ch">›››››››</div><div class="gr-lab">swipe</div></div></div></div>' +
+      '<div class="g-card' + (fresh ? ' pop' : '') + '" id="g-card" tabindex="0" role="button" aria-label="Access card for ' + esc(p.name) + '. Drag through the reader, or press Enter to scan.">' + cardHTML(p) + '</div>' +
+      '<div class="g-flash" id="g-flash"></div>' +
+      '<div class="g-help" id="g-help">Drag the card onto the reader, then slide it across at a steady pace.<br><button id="g-tap">Tap to scan instead</button></div>';
+
+    var reader = $('g-reader'), screen = $('g-screen'), led = $('g-led'), rail = $('g-rail'), card = $('g-card'), help = $('g-help');
+    var rh = reader.offsetHeight; reader.style.top = Math.max(56, Math.min(H * 0.16, H - rh - 330)) + 'px';
+    var cw = Math.min(W * 0.8, 310), ch = Math.round(cw * 0.62);
+    card.style.width = cw + 'px'; card.style.height = ch + 'px';
+    var x = (W - cw) / 2, y = Math.min(H - ch - 110, reader.getBoundingClientRect().bottom + 70); if (y < reader.getBoundingClientRect().bottom + 20) y = reader.getBoundingClientRect().bottom + 20;
+    function place() { card.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
+    place();
+    if (!reduced()) setTimeout(function () { if (!touched) card.classList.add('bob'); }, 900);
+
+    var touched = false, busy = false, done = false, fails = 0, armed = false, t0 = null, drag = null, inSlot = false;
+    function say(t, cls, ledCls) { screen.textContent = t; screen.className = 'gr-screen' + (cls ? ' ' + cls : ''); void screen.offsetWidth; led.className = 'gr-led ' + (ledCls || 'amber'); }
+    function reset(msg) { armed = false; t0 = null; if (!done) say(msg || 'Please swipe card', '', 'amber'); }
+    function railBox() { var r = rail.getBoundingClientRect(); return { l: r.left, r: r.right, cy: r.top + r.height / 2 }; }
+
+    function fail(msg) {
+      fails++; SFX.bad(); buzz([40, 40, 40]); say(msg, 'bad', 'red'); armed = false; t0 = null;
+      setTimeout(function () { if (!done && !drag) say('Please swipe card', '', 'amber'); }, 1500);
+      if (fails >= 3) help.innerHTML = 'Glide it across in about a second: not a flick, not a crawl.<br><button id="g-tap">Tap to scan instead</button>', bindTap();
+    }
+    function grant() {
+      if (done) return; done = true; busy = true; card.classList.remove('bob', 'drag');
+      say('Access granted', 'good', 'green'); SFX.ok(); buzz(60);
+      $('g-flash').classList.add('on'); help.style.opacity = 0; rail.classList.remove('hint');
+      setTimeout(function () { card.classList.add('gone'); }, 450);
+      setTimeout(function () { g.classList.add('out'); }, reduced() ? 500 : 1000);
+      setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); window.__gateDone = true; }, reduced() ? 600 : 1500);
+    }
+    function evalSwipe() {
+      var dt = performance.now() - t0;
+      if (dt < MIN_MS) return fail('Too fast. Try again'); if (dt > MAX_MS) return fail('Too slow. Try again'); grant();
+    }
+
+    function onMove(e) {
+      if (!drag) return;
+      x = Math.max(-cw * 0.45, Math.min(W - cw * 0.55, e.clientX - drag.dx)); y = Math.max(0, Math.min(H - ch, e.clientY - drag.dy));
+      var rb = railBox(), near = Math.abs((y + ch / 2) - rb.cy) < 46;
+      if (near) { y = rb.cy - ch / 2; if (!inSlot) { inSlot = true; card.classList.add('slot'); SFX.tick(); } }
+      else { if (inSlot) { inSlot = false; card.classList.remove('slot'); if (armed && t0 !== null) fail('Bad read. Try again'); armed = false; t0 = null; } }
+      place();
+      if (inSlot) {
+        var cx = x + cw / 2, armX = rb.l + 22, endX = rb.r - 22;
+        if (!armed && cx <= armX) { armed = true; t0 = null; say('Ready', '', 'amber'); }
+        if (armed && t0 === null && cx > armX + 14) { t0 = performance.now(); say('Reading…', '', 'amber'); }
+        if (armed && t0 !== null && cx >= endX) { var tt = t0; armed = false; t0 = null; drag = null; try { card.releasePointerCapture(e.pointerId); } catch (er) { } card.classList.remove('drag'); t0 = tt; evalSwipe(); }
+      }
+    }
+    card.onpointerdown = function (e) {
+      if (busy) return; actx(); touched = true; card.classList.remove('bob', 'pop'); help.style.opacity = .5; rail.classList.remove('hint');
+      var m = new DOMMatrix(getComputedStyle(card).transform); x = m.m41; y = m.m42;
+      drag = { dx: e.clientX - x, dy: e.clientY - y, id: e.pointerId }; try { card.setPointerCapture(e.pointerId); } catch (er) { } card.classList.add('drag'); e.preventDefault();
+    };
+    card.onpointermove = onMove;
+    function up() {
+      if (!drag) return; drag = null; card.classList.remove('drag');
+      if (armed && t0 !== null && !done) { fail('Bad read. Try again'); }
+      else if (inSlot && !done) { reset('Please swipe card'); }
+      armed = false; t0 = null;
+    }
+    card.onpointerup = up; card.onpointercancel = up;
+    card.onlostpointercapture = function () { };
+
+    /* accessibility / fallback: animate the card through the reader by itself */
+    function autoScan() {
+      if (busy || done) return; busy = true; touched = true; card.classList.remove('bob', 'pop'); rail.classList.remove('hint'); actx();
+      var rb = railBox(), sx = x, sy = y, ex = rb.r - 22 - cw / 2, ey = rb.cy - ch / 2, startLeft = rb.l + 22 - cw / 2, t = performance.now();
+      card.classList.add('slot'); say('Reading…', '', 'amber'); SFX.tick();
+      function step(now) {
+        var k = Math.min(1, (now - t) / 1250), e = k < .35 ? k / .35 : 1;      // 0-35%: glide into the slot start, then across
+        if (k < .35) { x = sx + (startLeft - sx) * e; y = sy + (ey - sy) * e; } else { var m = (k - .35) / .65; x = startLeft + (ex - startLeft) * m; y = ey; }
+        place(); if (k < 1) requestAnimationFrame(step); else { busy = false; grant(); }
+      }
+      requestAnimationFrame(step);
+    }
+    function bindTap() { var b = $('g-tap'); if (b) b.onclick = autoScan; }
+    bindTap();
+    card.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); autoScan(); } };
+    $('g-mute').onclick = function () { muted = !muted; try { localStorage.setItem('pp-gate-mute', muted ? '1' : '0'); } catch (e) { } this.textContent = muted ? 'SOUND OFF' : 'SOUND ON'; if (!muted) SFX.tick(); };
+    window.addEventListener('resize', function onR() { if (done) { window.removeEventListener('resize', onR); return; } W = window.innerWidth; H = window.innerHeight; x = Math.max(-cw * 0.45, Math.min(W - cw * 0.55, x)); y = Math.max(0, Math.min(H - ch, y)); place(); });
+    if (window.__gateTest) window.__gateTest.grant = grant;
+  }
+
+  function removeGate() { var g = $('gate'); if (g && g.parentNode) g.parentNode.removeChild(g); window.__gateDone = true; }
+
+  /* ---------- entry point (called once from init) ---------- */
+  function run(opt) {
+    if (started) return Promise.resolve(); started = true; opt = opt || {};
+    window.__gateOn = true;
+    return Promise.resolve(Profile.load()).then(function () {
+      Profile.mountHeader(); var p = Profile.get(); css();
+      if (p && typeof state !== 'undefined' && state.tab === 'home' && typeof render === 'function') render();   // greet by name
+      if (p) { showAccess(p, false); return; }
+      if (opt.hasData) {                       // existing user, profile never filled in
+        var g = $('gate'); if (g) g.innerHTML = '';
+        Profile.openEditor({ mode: 'existing', onDone: function (np) { showAccess(np, true); }, onCancel: removeGate });
+      } else {                                 // brand-new user
+        var g2 = $('gate'); if (g2) g2.innerHTML = '';
+        Profile.openEditor({ mode: 'new', onDone: function (np) { showAccess(np, true); } });
+      }
+    }).catch(function (e) { console.error('gate failed', e); removeGate(); });
+  }
+
+  window.Gate = { run: run, _show: showAccess };
+})();
