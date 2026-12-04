@@ -28,10 +28,22 @@
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g || 0.08, t + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(v); v.connect(a.destination); o.start(t); o.stop(t + d + 0.02);
   }
+  var buf = {}, loading = false;
+  function loadSounds() {
+    if (loading || !window.GATE_SOUNDS) return; var a = actx(); if (!a) return; loading = true;
+    Object.keys(GATE_SOUNDS).forEach(function (k) {
+      try { fetch(GATE_SOUNDS[k]).then(function (r) { return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (res, rej) { var p = a.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); }).then(function (b) { buf[k] = b; }).catch(function () { }); } catch (e) { }
+    });
+  }
+  function play(k, g) {
+    if (muted) return true; var a = actx(); if (!a || !buf[k]) return false;
+    var s = a.createBufferSource(), v = a.createGain(); s.buffer = buf[k]; v.gain.value = g; s.connect(v); v.connect(a.destination); s.start(); return true;
+  }
   var SFX = {
-    tick: function () { tone(880, 0.05, 'square', 0.03); },
-    ok: function () { tone(660, 0.12, 'sine', 0.09); tone(990, 0.28, 'sine', 0.09, 0.1); },
-    bad: function () { tone(180, 0.22, 'sawtooth', 0.07); tone(140, 0.25, 'sawtooth', 0.07, 0.12); }
+    tick: function () { tone(880, 0.05, 'square', 0.02); },
+    swipe: function () { if (!play('swipe', 0.9)) tone(880, 0.05, 'square', 0.03); },
+    ok: function () { if (!play('accept', 0.8)) { tone(660, 0.12, 'sine', 0.09); tone(990, 0.28, 'sine', 0.09, 0.1); } },
+    bad: function () { if (!play('deny', 0.8)) { tone(180, 0.22, 'sawtooth', 0.07); tone(140, 0.25, 'sawtooth', 0.07, 0.12); } }
   };
   function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
 
@@ -188,6 +200,7 @@
     css(); var g = $('gate'); if (!g) return;
     window.__gateOn = true;
     var W = window.innerWidth, H = window.innerHeight, i, grille = '', seg = '';
+    loadSounds();
     for (i = 0; i < 18; i++) grille += '<i></i>'; for (i = 0; i < 12; i++) seg += '<i></i>';
     g.innerHTML = '<div class="g-top"><span>Access <b>control</b></span><button class="g-mute" id="g-mute" aria-label="Toggle sound">' + (muted ? 'SOUND OFF' : 'SOUND ON') + '</button></div>' +
       '<div class="g-reader gr-hint" id="g-reader"><div class="gr-head"><span class="gr-brand"><i></i>Plate &amp; Progress</span><span class="gr-leds"><i class="gr-led amber" id="g-led"></i><i class="gr-led2"></i><i class="gr-led2"></i></span></div>' +
@@ -196,7 +209,7 @@
       '<div class="gr-slotwrap"><div class="gr-arrows">› › › › › ›</div><div class="gr-slot" id="g-slot"></div></div><div class="gr-lip"></div></div>' +
       '<div class="g-card idc' + (fresh ? ' pop' : '') + '" id="g-card" tabindex="0" role="button" aria-label="Access card for ' + esc(p.name) + '. Drag it up into the reader and slide across, or press Enter to scan.">' + cardHTML(p, true) + '</div>' +
       '<div class="g-flash" id="g-flash"></div>' +
-      '<div class="g-help" id="g-help">Drag the card up to the slot, then slide it across. Any speed works.<br><button id="g-tap">Tap to scan instead</button></div>';
+      '<div class="g-help" id="g-help">Drag the card up to the slot, then slide it to the right. Any speed works.<br><button id="g-tap">Tap to scan instead</button></div>';
 
     var reader = $('g-reader'), screen = $('g-screen'), msg = $('g-msg'), sub = $('g-sub'), led = $('g-led'), slot = $('g-slot'), meter = $('g-meter'), segs = meter.children, card = $('g-card'), help = $('g-help');
     var rh = reader.offsetHeight, cw = Math.min(W * 0.88, 360), ch = Math.round(cw * 13.9 / 22);
@@ -208,9 +221,9 @@
     place();
     if (!reduced()) setTimeout(function () { if (!touched) card.classList.add('bob'); }, 900);
 
-    var touched = false, busy = false, done = false, dir = 0, tCross = null, drag = null, inSlot = false, fails = 0;
+    var touched = false, busy = false, done = false, xMin = null, started = false, tStart = 0, drag = null, inSlot = false, fails = 0;
     function say(t, s2, cls, ledCls) { msg.textContent = t; sub.textContent = s2 || ''; screen.className = 'gr-screen' + (cls ? ' ' + cls : ''); void screen.offsetWidth; led.className = 'gr-led ' + (ledCls || 'amber'); }
-    function idle() { if (!done) say('Swipe your card', inSlot ? 'now slide it across the slot, left to right or right to left' : 'drag the card up into the slot, then slide it across', '', 'amber'); }
+    function idle() { if (!done) say('Swipe your card', inSlot ? 'now slide it to the right' : 'drag the card up into the slot, then slide it to the right', '', 'amber'); }
     function fill(n) { for (var k = 0; k < segs.length; k++) segs[k].className = k < n ? 'on' : ''; }
     function slotBox() { var r = slot.getBoundingClientRect(); return { l: r.left, r: r.right }; }
 
@@ -223,28 +236,21 @@
       setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); window.__gateDone = true; }, reduced() ? 700 : 1800);
     }
     function tooFast() {
-      fails++; SFX.bad(); buzz([30, 30, 30]); say('Almost', 'a touch slower, glide it across', 'bad', 'red'); fill(0); dir = 0; tCross = null;
+      fails++; SFX.bad(); buzz([30, 30, 30]); say('Almost', 'a touch slower, glide it to the right', 'bad', 'red'); fill(0); xMin = null; started = false;
       setTimeout(idle, 1400);
       if (fails >= 2) { help.innerHTML = 'Having trouble? No problem.<br><button id="g-tap">Tap to scan instead</button>'; bindTap(); }
     }
 
     function track(e) {
-      var sb = slotBox(), span = sb.r - sb.l, cx = x + cw / 2, lo = sb.l + span * 0.2, hi = sb.l + span * 0.8, now = performance.now();
-      var pr = Math.max(0, Math.min(1, (cx - lo) / (hi - lo)));
-      if (dir === 0) {                                          // wait until the card is in a start zone
-        if (cx <= lo) { dir = 1; tCross = null; say('Ready', 'slide it to the right', '', 'amber'); fill(0); }
-        else if (cx >= hi) { dir = -1; tCross = null; say('Ready', 'slide it to the left', '', 'amber'); fill(0); }
-        return;
+      var sb = slotBox(), span = sb.r - sb.l, cx = x + cw / 2, now = performance.now(), need = span * 0.45;
+      if (xMin === null || cx < xMin - 1) {                    // moving LEFT only moves the starting point: a leftward swipe never counts
+        xMin = cx; if (started) { started = false; say('Ready', 'slide it to the right', '', 'amber'); } fill(0); if (xMin !== null && !started && msg.textContent !== 'Ready') say('Ready', 'slide it to the right', '', 'amber'); return;
       }
-      if (dir === 1) {
-        if (tCross === null && cx > lo + 6) { tCross = now; SFX.tick(); say('Reading…', '', '', 'amber'); }
-        if (tCross !== null) fill(Math.round(pr * 12)); else if (cx <= lo) fill(0);
-        if (cx >= hi) { var dt = now - (tCross === null ? now : tCross); if (tCross !== null && dt < 70) return tooFast(); release(e); grant(); }
-      } else {
-        if (tCross === null && cx < hi - 6) { tCross = now; SFX.tick(); say('Reading…', '', '', 'amber'); }
-        if (tCross !== null) fill(Math.round((1 - pr) * 12)); else if (cx >= hi) fill(0);
-        if (cx <= lo) { var dt2 = now - (tCross === null ? now : tCross); if (tCross !== null && dt2 < 70) return tooFast(); release(e); grant(); }
-      }
+      var d = cx - xMin;
+      if (!started && d > 10) { started = true; tStart = now; SFX.swipe(); say('Reading…', '', '', 'amber'); }
+      else if (started && d < 6) { started = false; say('Ready', 'slide it to the right', '', 'amber'); }
+      if (started) fill(Math.round(Math.min(1, d / need) * 12));
+      if (started && d >= need) { if (now - tStart < 70) return tooFast(); release(e); grant(); }
     }
     function release(e) { drag = null; try { if (e) card.releasePointerCapture(e.pointerId); } catch (er) { } card.classList.remove('drag'); }
 
@@ -254,24 +260,24 @@
       var rawY = Math.min(H - ch, e.clientY - drag.dy);
       if (rawY <= SLOT_TOP + 64) {                              // magnet: lock the top edge into the slot, and never let it go higher
         y = SLOT_TOP; if (!inSlot) { inSlot = true; card.classList.add('slot'); reader.classList.remove('gr-hint'); SFX.tick(); idle(); }
-      } else { y = rawY; if (inSlot) { inSlot = false; card.classList.remove('slot'); dir = 0; tCross = null; fill(0); idle(); } }
+      } else { y = rawY; if (inSlot) { inSlot = false; card.classList.remove('slot'); xMin = null; started = false; fill(0); idle(); } }
       place();
       if (inSlot) track(e);
     }
     card.onpointerdown = function (e) {
-      if (busy) return; actx(); touched = true; card.classList.remove('bob', 'pop'); help.style.opacity = .55;
+      if (busy) return; actx(); loadSounds(); touched = true; card.classList.remove('bob', 'pop'); help.style.opacity = .55;
       var m = new DOMMatrix(getComputedStyle(card).transform); x = m.m41; y = m.m42;
       drag = { dx: e.clientX - x, dy: e.clientY - y, id: e.pointerId }; try { card.setPointerCapture(e.pointerId); } catch (er) { } card.classList.add('drag'); e.preventDefault();
     };
     card.onpointermove = onMove;
-    function up() { if (!drag) return; drag = null; card.classList.remove('drag'); if (!done) { dir = 0; tCross = null; fill(0); if (inSlot) idle(); } }
+    function up() { if (!drag) return; drag = null; card.classList.remove('drag'); if (!done) { xMin = null; started = false; fill(0); if (inSlot) idle(); } }
     card.onpointerup = up; card.onpointercancel = up; card.onlostpointercapture = function () { };
 
     /* accessibility / fallback: the card glides into the slot and through it by itself */
     function autoScan() {
       if (busy || done) return; busy = true; touched = true; card.classList.remove('bob', 'pop'); reader.classList.remove('gr-hint'); actx();
       var sb = slotBox(), sx = x, sy = y, startLeft = sb.l + 8 - cw / 2, endX = sb.r - 8 - cw / 2, t = performance.now();
-      card.classList.add('slot'); say('Reading…', '', '', 'amber'); SFX.tick();
+      card.classList.add('slot'); say('Reading…', '', '', 'amber'); SFX.swipe();
       function step(now) {
         var k = Math.min(1, (now - t) / 1500);
         if (k < .3) { var e = k / .3; x = sx + (startLeft - sx) * e; y = sy + (SLOT_TOP - sy) * e; fill(0); }

@@ -82,3 +82,7 @@ UPDATE 8 - NEW SWIPE MACHINE
   and can never be dragged above the machine.
 - Forgiving read: any speed works, either direction, a wobbly finger is fine. Only an instant flick asks you to go a touch slower.
   Releasing mid-swipe just resets quietly. "Tap to scan instead" and Enter on the card always work.
+
+UPDATE 9 - SOUNDS + ONE-WAY SWIPE
+- gate-sounds.js embeds three trimmed/levelled sounds: swipe (card click), accept (Apple Pay), deny (94).
+- Only a swipe to the RIGHT grants access, from wherever the card sits in the slot (middle included). Swiping left never does.
