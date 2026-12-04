@@ -47,21 +47,29 @@
       '.g-top{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 18px 0;display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono,monospace);font-size:11px;letter-spacing:.14em;color:var(--text-faint);text-transform:uppercase;z-index:2;}',
       '.g-top b{color:var(--accent);font-weight:700;}',
       '.g-mute{background:none;border:1px solid var(--border);color:var(--text-dim);border-radius:99px;padding:5px 11px;font:inherit;font-size:10.5px;letter-spacing:.1em;}',
-      /* reader */
-      '.g-reader{position:absolute;left:0;right:0;margin:0 auto;width:min(92vw,400px);border-radius:20px;background:linear-gradient(180deg,#2a2f37,#1b1e23);border:1px solid #3a4049;box-shadow:0 22px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);padding:14px 14px 16px;}',
-      '.g-reader::before,.g-reader::after{content:"";position:absolute;top:10px;width:7px;height:7px;border-radius:50%;background:#12151a;box-shadow:inset 0 1px 1px rgba(255,255,255,.12);}.g-reader::before{left:10px}.g-reader::after{right:10px}',
-      '.gr-screen{height:58px;border-radius:10px;background:#0b0d10;border:1px solid #000;box-shadow:inset 0 0 22px rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono,monospace);font-size:14px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;text-align:center;padding:0 10px;position:relative;overflow:hidden;text-shadow:0 0 10px currentColor;line-height:1.25;z-index:8;}',
-      '.gr-screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);pointer-events:none;}',
-      '.gr-screen.bad{color:#ef7a6a;animation:gShake .35s;}.gr-screen.good{color:#6fcf97;font-size:17px;}',
-      '@keyframes gShake{20%{transform:translateX(-6px)}50%{transform:translateX(6px)}80%{transform:translateX(-3px)}}',
-      '.gr-row{display:flex;align-items:center;gap:10px;margin-top:12px;}',
-      '.gr-led{width:11px;height:11px;border-radius:50%;background:#3a2a07;box-shadow:inset 0 0 3px #000;flex:none;transition:all .2s;}',
+      /* reader (wall terminal; the card hangs BELOW it and its top edge slides into the slot) */
+      '.g-reader{position:absolute;left:0;right:0;margin:0 auto;width:min(92vw,400px);border-radius:22px 22px 12px 12px;background:linear-gradient(180deg,#323841 0%,#22262c 38%,#1a1d22 100%);border:1px solid #444b55;box-shadow:0 26px 54px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.5);padding:12px 14px 0;transition:box-shadow .4s;}',
+      '.g-reader.ok{box-shadow:0 0 0 2px rgba(111,207,151,.55),0 0 46px rgba(111,207,151,.35),0 26px 54px rgba(0,0,0,.6);}',
+      '.g-reader::before,.g-reader::after{content:"";position:absolute;top:11px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#555d69,#14171b);box-shadow:0 1px 1px rgba(255,255,255,.1);}.g-reader::before{left:12px}.g-reader::after{right:12px}',
+      '.gr-head{display:flex;align-items:center;justify-content:space-between;padding:0 18px 9px;font-family:var(--font-display,Oswald,sans-serif);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7d8590;}',
+      '.gr-brand i{display:inline-block;width:4px;height:12px;background:var(--accent);border-radius:1px;margin-right:2px;box-shadow:6px 3px 0 -0px var(--accent);margin-right:11px;vertical-align:-2px;}',
+      '.gr-leds{display:flex;gap:6px;align-items:center;}',
+      '.gr-led{width:10px;height:10px;border-radius:50%;background:#3a2a07;box-shadow:inset 0 0 3px #000;flex:none;transition:all .2s;}',
       '.gr-led.amber{background:var(--accent);box-shadow:0 0 10px var(--accent);animation:gPulse 1.1s ease infinite;}.gr-led.red{background:#ef5a4a;box-shadow:0 0 12px #ef5a4a;}.gr-led.green{background:#6fcf97;box-shadow:0 0 14px #6fcf97;}',
-      '.gr-rail{position:relative;flex:1;height:54px;border-radius:12px;background:#0d0f12;box-shadow:inset 0 3px 8px #000,0 1px 0 rgba(255,255,255,.07);overflow:hidden;}',
-      '.gr-rail::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:repeating-linear-gradient(90deg,#3d444d 0 8px,transparent 8px 16px);opacity:.7;}',
-      '.gr-rail .ch{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;color:#59616b;font-size:20px;letter-spacing:6px;padding:0 18px;opacity:.9;}',
-      '.gr-rail.hint .ch{animation:gRun 1.6s linear infinite;}@keyframes gRun{0%{opacity:.25}50%{opacity:1;color:var(--accent)}100%{opacity:.25}}',
-      '.gr-lab{position:absolute;left:0;right:0;bottom:-1px;text-align:center;font-size:8.5px;letter-spacing:.3em;color:#4a525c;text-transform:uppercase;font-family:var(--font-mono,monospace);}',
+      '.gr-led2{width:7px;height:7px;border-radius:50%;background:#2a2f36;box-shadow:inset 0 0 2px #000;}',
+      '.gr-screen{min-height:76px;border-radius:12px;background:#080a0d;border:1px solid #000;box-shadow:inset 0 0 26px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-family:var(--font-mono,monospace);color:var(--accent);text-transform:uppercase;text-align:center;padding:8px 12px;position:relative;overflow:hidden;text-shadow:0 0 12px currentColor;z-index:8;}',
+      '.gr-screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);pointer-events:none;}',
+      '.gr-msg{font-size:17px;letter-spacing:.16em;line-height:1.2;font-weight:700;}.gr-sub{font-size:10px;letter-spacing:.1em;color:#8b7a46;text-shadow:none;text-transform:none;line-height:1.35;}',
+      '.gr-screen.bad{color:#ef9a6a;animation:gShake .35s;}.gr-screen.good{color:#6fcf97;}.gr-screen.good .gr-sub{color:#4d8a69;}.gr-screen.good .gr-msg{font-size:20px;}',
+      '@keyframes gShake{20%{transform:translateX(-6px)}50%{transform:translateX(6px)}80%{transform:translateX(-3px)}}',
+      '.gr-mid{display:flex;align-items:center;gap:14px;padding:12px 6px 10px;}',
+      '.gr-grille{display:grid;grid-template-columns:repeat(6,4px);gap:4px;flex:none;}.gr-grille i{width:4px;height:4px;border-radius:50%;background:#12151a;box-shadow:0 1px 0 rgba(255,255,255,.08);}',
+      '.gr-meter{flex:1;display:flex;gap:4px;height:12px;}.gr-meter i{flex:1;border-radius:3px;background:#14171c;box-shadow:inset 0 1px 2px #000;transition:background .08s,box-shadow .08s;}.gr-meter i.on{background:var(--accent);box-shadow:0 0 8px var(--accent);}.gr-meter.ok i{background:#6fcf97;box-shadow:0 0 8px #6fcf97;}',
+      '.gr-arrows{position:absolute;left:0;right:0;top:-17px;display:flex;justify-content:center;gap:2px;color:#6a727c;font-size:13px;letter-spacing:7px;text-align:center;pointer-events:none;}.gr-hint .gr-arrows{animation:gRun 1.6s linear infinite;}@keyframes gRun{0%{opacity:.25}50%{opacity:1;color:var(--accent)}100%{opacity:.25}}',
+      '.gr-slotwrap{position:relative;padding:0 6px;}',
+      '.gr-slot{position:relative;height:24px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#000,#0b0d10);box-shadow:inset 0 4px 8px #000;}',
+      '.gr-slot::before{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.7;box-shadow:0 0 8px var(--accent);}',
+      '.gr-lip{position:absolute;left:-1px;right:-1px;bottom:-1px;height:13px;z-index:8;border-radius:0 0 12px 12px;background:linear-gradient(180deg,#3b424c,#1d2026);border:1px solid #444b55;border-top:0;box-shadow:0 5px 8px rgba(0,0,0,.5);pointer-events:none;}',
       /* card */
       '.g-card{position:absolute;left:0;top:0;z-index:5;border-radius:16px;padding:12px 14px;cursor:grab;touch-action:none;outline:none;will-change:transform;',
       'background:linear-gradient(135deg,#2c323b 0%,#1f2328 55%,#2a2f37 100%);border:1.5px solid var(--accent);box-shadow:0 18px 38px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.5),0 0 26px rgba(232,179,44,.13);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;}',
@@ -179,83 +187,95 @@
   function showAccess(p, fresh) {
     css(); var g = $('gate'); if (!g) return;
     window.__gateOn = true;
-    var W = window.innerWidth, H = window.innerHeight;
+    var W = window.innerWidth, H = window.innerHeight, i, grille = '', seg = '';
+    for (i = 0; i < 18; i++) grille += '<i></i>'; for (i = 0; i < 12; i++) seg += '<i></i>';
     g.innerHTML = '<div class="g-top"><span>Access <b>control</b></span><button class="g-mute" id="g-mute" aria-label="Toggle sound">' + (muted ? 'SOUND OFF' : 'SOUND ON') + '</button></div>' +
-      '<div class="g-reader" id="g-reader"><div class="gr-screen" id="g-screen">Please swipe card</div>' +
-      '<div class="gr-row"><i class="gr-led amber" id="g-led"></i><div class="gr-rail hint" id="g-rail"><div class="ch">›››››››</div><div class="gr-lab">swipe</div></div></div></div>' +
-      '<div class="g-card idc' + (fresh ? ' pop' : '') + '" id="g-card" tabindex="0" role="button" aria-label="Access card for ' + esc(p.name) + '. Drag through the reader, or press Enter to scan.">' + cardHTML(p, true) + '</div>' +
+      '<div class="g-reader gr-hint" id="g-reader"><div class="gr-head"><span class="gr-brand"><i></i>Plate &amp; Progress</span><span class="gr-leds"><i class="gr-led amber" id="g-led"></i><i class="gr-led2"></i><i class="gr-led2"></i></span></div>' +
+      '<div class="gr-screen" id="g-screen"><div class="gr-msg" id="g-msg">Swipe your card</div><div class="gr-sub" id="g-sub">drag the card up into the slot, then slide it across</div></div>' +
+      '<div class="gr-mid"><div class="gr-grille">' + grille + '</div><div class="gr-meter" id="g-meter">' + seg + '</div></div>' +
+      '<div class="gr-slotwrap"><div class="gr-arrows">› › › › › ›</div><div class="gr-slot" id="g-slot"></div></div><div class="gr-lip"></div></div>' +
+      '<div class="g-card idc' + (fresh ? ' pop' : '') + '" id="g-card" tabindex="0" role="button" aria-label="Access card for ' + esc(p.name) + '. Drag it up into the reader and slide across, or press Enter to scan.">' + cardHTML(p, true) + '</div>' +
       '<div class="g-flash" id="g-flash"></div>' +
-      '<div class="g-help" id="g-help">Drag the card onto the reader, then slide it across at a steady pace.<br><button id="g-tap">Tap to scan instead</button></div>';
+      '<div class="g-help" id="g-help">Drag the card up to the slot, then slide it across. Any speed works.<br><button id="g-tap">Tap to scan instead</button></div>';
 
-    var reader = $('g-reader'), screen = $('g-screen'), led = $('g-led'), rail = $('g-rail'), card = $('g-card'), help = $('g-help');
-    var rh = reader.offsetHeight; reader.style.top = Math.max(56, Math.min(H * 0.16, H - rh - 330)) + 'px';
-    var cw = Math.min(W * 0.88, 360), ch = Math.round(cw * 13.9 / 22);
+    var reader = $('g-reader'), screen = $('g-screen'), msg = $('g-msg'), sub = $('g-sub'), led = $('g-led'), slot = $('g-slot'), meter = $('g-meter'), segs = meter.children, card = $('g-card'), help = $('g-help');
+    var rh = reader.offsetHeight, cw = Math.min(W * 0.88, 360), ch = Math.round(cw * 13.9 / 22);
+    reader.style.top = Math.max(50, Math.min(H * 0.1, H - rh - ch - 150)) + 'px';
     card.style.width = cw + 'px'; card.style.height = ch + 'px'; card.style.fontSize = (cw / 22) + 'px';
-    var x = (W - cw) / 2, y = Math.min(H - ch - 110, reader.getBoundingClientRect().bottom + 70); if (y < reader.getBoundingClientRect().bottom + 20) y = reader.getBoundingClientRect().bottom + 20;
+    var rbot = reader.getBoundingClientRect().bottom, SLOT_TOP = rbot - 10;       // card top edge tucks 10px behind the lip: it can never go higher
+    var x = (W - cw) / 2, y = Math.max(SLOT_TOP + 40, Math.min(H - ch - 96, rbot + 56));
     function place() { card.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
     place();
     if (!reduced()) setTimeout(function () { if (!touched) card.classList.add('bob'); }, 900);
 
-    var touched = false, busy = false, done = false, fails = 0, armed = false, t0 = null, drag = null, inSlot = false;
-    function say(t, cls, ledCls) { screen.textContent = t; screen.className = 'gr-screen' + (cls ? ' ' + cls : ''); void screen.offsetWidth; led.className = 'gr-led ' + (ledCls || 'amber'); }
-    function reset(msg) { armed = false; t0 = null; if (!done) say(msg || 'Please swipe card', '', 'amber'); }
-    function railBox() { var r = rail.getBoundingClientRect(); return { l: r.left, r: r.right, cy: r.top + r.height / 2 }; }
+    var touched = false, busy = false, done = false, dir = 0, tCross = null, drag = null, inSlot = false, fails = 0;
+    function say(t, s2, cls, ledCls) { msg.textContent = t; sub.textContent = s2 || ''; screen.className = 'gr-screen' + (cls ? ' ' + cls : ''); void screen.offsetWidth; led.className = 'gr-led ' + (ledCls || 'amber'); }
+    function idle() { if (!done) say('Swipe your card', inSlot ? 'now slide it across the slot, left to right or right to left' : 'drag the card up into the slot, then slide it across', '', 'amber'); }
+    function fill(n) { for (var k = 0; k < segs.length; k++) segs[k].className = k < n ? 'on' : ''; }
+    function slotBox() { var r = slot.getBoundingClientRect(); return { l: r.left, r: r.right }; }
 
-    function fail(msg) {
-      fails++; SFX.bad(); buzz([40, 40, 40]); say(msg, 'bad', 'red'); armed = false; t0 = null;
-      setTimeout(function () { if (!done && !drag) say('Please swipe card', '', 'amber'); }, 1500);
-      if (fails >= 3) help.innerHTML = 'Glide it across in about a second: not a flick, not a crawl.<br><button id="g-tap">Tap to scan instead</button>', bindTap();
-    }
     function grant() {
       if (done) return; done = true; busy = true; card.classList.remove('bob', 'drag');
-      say('Access granted', 'good', 'green'); SFX.ok(); buzz(60);
-      $('g-flash').classList.add('on'); help.style.opacity = 0; rail.classList.remove('hint');
-      setTimeout(function () { card.classList.add('gone'); }, 450);
-      setTimeout(function () { g.classList.add('out'); }, reduced() ? 500 : 1000);
-      setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); window.__gateDone = true; }, reduced() ? 600 : 1500);
+      say('Access granted', 'welcome, ' + p.name, 'good', 'green'); SFX.ok(); buzz(60); fill(12); meter.classList.add('ok'); reader.classList.add('ok'); reader.classList.remove('gr-hint');
+      $('g-flash').classList.add('on'); help.style.opacity = 0;
+      setTimeout(function () { card.classList.add('gone'); }, 700);
+      setTimeout(function () { g.classList.add('out'); }, reduced() ? 600 : 1300);
+      setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); window.__gateDone = true; }, reduced() ? 700 : 1800);
     }
-    function evalSwipe() {
-      var dt = performance.now() - t0;
-      if (dt < MIN_MS) return fail('Too fast. Try again'); if (dt > MAX_MS) return fail('Too slow. Try again'); grant();
+    function tooFast() {
+      fails++; SFX.bad(); buzz([30, 30, 30]); say('Almost', 'a touch slower, glide it across', 'bad', 'red'); fill(0); dir = 0; tCross = null;
+      setTimeout(idle, 1400);
+      if (fails >= 2) { help.innerHTML = 'Having trouble? No problem.<br><button id="g-tap">Tap to scan instead</button>'; bindTap(); }
     }
+
+    function track(e) {
+      var sb = slotBox(), span = sb.r - sb.l, cx = x + cw / 2, lo = sb.l + span * 0.2, hi = sb.l + span * 0.8, now = performance.now();
+      var pr = Math.max(0, Math.min(1, (cx - lo) / (hi - lo)));
+      if (dir === 0) {                                          // wait until the card is in a start zone
+        if (cx <= lo) { dir = 1; tCross = null; say('Ready', 'slide it to the right', '', 'amber'); fill(0); }
+        else if (cx >= hi) { dir = -1; tCross = null; say('Ready', 'slide it to the left', '', 'amber'); fill(0); }
+        return;
+      }
+      if (dir === 1) {
+        if (tCross === null && cx > lo + 6) { tCross = now; SFX.tick(); say('Reading…', '', '', 'amber'); }
+        if (tCross !== null) fill(Math.round(pr * 12)); else if (cx <= lo) fill(0);
+        if (cx >= hi) { var dt = now - (tCross === null ? now : tCross); if (tCross !== null && dt < 70) return tooFast(); release(e); grant(); }
+      } else {
+        if (tCross === null && cx < hi - 6) { tCross = now; SFX.tick(); say('Reading…', '', '', 'amber'); }
+        if (tCross !== null) fill(Math.round((1 - pr) * 12)); else if (cx >= hi) fill(0);
+        if (cx <= lo) { var dt2 = now - (tCross === null ? now : tCross); if (tCross !== null && dt2 < 70) return tooFast(); release(e); grant(); }
+      }
+    }
+    function release(e) { drag = null; try { if (e) card.releasePointerCapture(e.pointerId); } catch (er) { } card.classList.remove('drag'); }
 
     function onMove(e) {
       if (!drag) return;
-      x = Math.max(-cw * 0.45, Math.min(W - cw * 0.55, e.clientX - drag.dx)); y = Math.max(0, Math.min(H - ch, e.clientY - drag.dy));
-      var rb = railBox(), near = Math.abs((y + ch / 2) - rb.cy) < 46;
-      if (near) { y = rb.cy - ch / 2; if (!inSlot) { inSlot = true; card.classList.add('slot'); SFX.tick(); } }
-      else { if (inSlot) { inSlot = false; card.classList.remove('slot'); if (armed && t0 !== null) fail('Bad read. Try again'); armed = false; t0 = null; } }
+      x = Math.max(-cw * 0.45, Math.min(W - cw * 0.55, e.clientX - drag.dx));
+      var rawY = Math.min(H - ch, e.clientY - drag.dy);
+      if (rawY <= SLOT_TOP + 64) {                              // magnet: lock the top edge into the slot, and never let it go higher
+        y = SLOT_TOP; if (!inSlot) { inSlot = true; card.classList.add('slot'); reader.classList.remove('gr-hint'); SFX.tick(); idle(); }
+      } else { y = rawY; if (inSlot) { inSlot = false; card.classList.remove('slot'); dir = 0; tCross = null; fill(0); idle(); } }
       place();
-      if (inSlot) {
-        var cx = x + cw / 2, armX = rb.l + 22, endX = rb.r - 22;
-        if (!armed && cx <= armX) { armed = true; t0 = null; say('Ready', '', 'amber'); }
-        if (armed && t0 === null && cx > armX + 14) { t0 = performance.now(); say('Reading…', '', 'amber'); }
-        if (armed && t0 !== null && cx >= endX) { var tt = t0; armed = false; t0 = null; drag = null; try { card.releasePointerCapture(e.pointerId); } catch (er) { } card.classList.remove('drag'); t0 = tt; evalSwipe(); }
-      }
+      if (inSlot) track(e);
     }
     card.onpointerdown = function (e) {
-      if (busy) return; actx(); touched = true; card.classList.remove('bob', 'pop'); help.style.opacity = .5; rail.classList.remove('hint');
+      if (busy) return; actx(); touched = true; card.classList.remove('bob', 'pop'); help.style.opacity = .55;
       var m = new DOMMatrix(getComputedStyle(card).transform); x = m.m41; y = m.m42;
       drag = { dx: e.clientX - x, dy: e.clientY - y, id: e.pointerId }; try { card.setPointerCapture(e.pointerId); } catch (er) { } card.classList.add('drag'); e.preventDefault();
     };
     card.onpointermove = onMove;
-    function up() {
-      if (!drag) return; drag = null; card.classList.remove('drag');
-      if (armed && t0 !== null && !done) { fail('Bad read. Try again'); }
-      else if (inSlot && !done) { reset('Please swipe card'); }
-      armed = false; t0 = null;
-    }
-    card.onpointerup = up; card.onpointercancel = up;
-    card.onlostpointercapture = function () { };
+    function up() { if (!drag) return; drag = null; card.classList.remove('drag'); if (!done) { dir = 0; tCross = null; fill(0); if (inSlot) idle(); } }
+    card.onpointerup = up; card.onpointercancel = up; card.onlostpointercapture = function () { };
 
-    /* accessibility / fallback: animate the card through the reader by itself */
+    /* accessibility / fallback: the card glides into the slot and through it by itself */
     function autoScan() {
-      if (busy || done) return; busy = true; touched = true; card.classList.remove('bob', 'pop'); rail.classList.remove('hint'); actx();
-      var rb = railBox(), sx = x, sy = y, ex = rb.r - 22 - cw / 2, ey = rb.cy - ch / 2, startLeft = rb.l + 22 - cw / 2, t = performance.now();
-      card.classList.add('slot'); say('Reading…', '', 'amber'); SFX.tick();
+      if (busy || done) return; busy = true; touched = true; card.classList.remove('bob', 'pop'); reader.classList.remove('gr-hint'); actx();
+      var sb = slotBox(), sx = x, sy = y, startLeft = sb.l + 8 - cw / 2, endX = sb.r - 8 - cw / 2, t = performance.now();
+      card.classList.add('slot'); say('Reading…', '', '', 'amber'); SFX.tick();
       function step(now) {
-        var k = Math.min(1, (now - t) / 1250), e = k < .35 ? k / .35 : 1;      // 0-35%: glide into the slot start, then across
-        if (k < .35) { x = sx + (startLeft - sx) * e; y = sy + (ey - sy) * e; } else { var m = (k - .35) / .65; x = startLeft + (ex - startLeft) * m; y = ey; }
+        var k = Math.min(1, (now - t) / 1500);
+        if (k < .3) { var e = k / .3; x = sx + (startLeft - sx) * e; y = sy + (SLOT_TOP - sy) * e; fill(0); }
+        else { var m = (k - .3) / .7; x = startLeft + (endX - startLeft) * m; y = SLOT_TOP; fill(Math.round(m * 12)); }
         place(); if (k < 1) requestAnimationFrame(step); else { busy = false; grant(); }
       }
       requestAnimationFrame(step);
@@ -264,10 +284,9 @@
     bindTap();
     card.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); autoScan(); } };
     $('g-mute').onclick = function () { muted = !muted; try { localStorage.setItem('pp-gate-mute', muted ? '1' : '0'); } catch (e) { } this.textContent = muted ? 'SOUND OFF' : 'SOUND ON'; if (!muted) SFX.tick(); };
-    window.addEventListener('resize', function onR() { if (done) { window.removeEventListener('resize', onR); return; } W = window.innerWidth; H = window.innerHeight; x = Math.max(-cw * 0.45, Math.min(W - cw * 0.55, x)); y = Math.max(0, Math.min(H - ch, y)); place(); });
+    window.addEventListener('resize', function onR() { if (done) { window.removeEventListener('resize', onR); return; } W = window.innerWidth; H = window.innerHeight; x = Math.max(-cw * 0.45, Math.min(W - cw * 0.55, x)); if (y > SLOT_TOP) y = Math.min(y, H - ch); place(); });
     if (window.__gateTest) window.__gateTest.grant = grant;
   }
-
 
   /* =====================================================================
      CARD EDITOR — the card itself is the form (new / existing / edit)

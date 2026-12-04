@@ -76,3 +76,9 @@ UPDATE 7 - ACCESS CARD + PROFILE
 - Profile is included in Export/Import backup.
 - TO SWAP FACES: python3 tools/install_faces.py <folder of images>, then paste the printed ./faces/set/NN.jpg lines
   into APP_SHELL in sw.js and bump the cache name.
+
+UPDATE 8 - NEW SWIPE MACHINE
+- Wall terminal with screen, progress meter and a slot at the bottom. The card hangs below it; its top edge locks into the slot
+  and can never be dragged above the machine.
+- Forgiving read: any speed works, either direction, a wobbly finger is fine. Only an instant flick asks you to go a touch slower.
+  Releasing mid-swipe just resets quietly. "Tap to scan instead" and Enter on the card always work.
