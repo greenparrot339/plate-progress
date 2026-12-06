@@ -260,12 +260,19 @@ window.Stats3D = (function () {
     return result;
   }
 
+  // Try the high-detail pre-segmented model first, then the legacy one.
   function tryLoadGLB() {
+    return tryLoadGLBFrom('./body-pro.glb').then(function (m) {
+      return m || tryLoadGLBFrom('./body.glb');
+    });
+  }
+
+  function tryLoadGLBFrom(url) {
     return new Promise(function (resolve) {
       if (!window.THREE || !THREE.GLTFLoader) { resolve(null); return; }
       try {
         var loader = new THREE.GLTFLoader();
-        loader.load('./body.glb', function (gltf) {
+        loader.load(url, function (gltf) {
           try {
             var root = gltf.scene || gltf.scenes[0];
             var regions = { chest: [], back: [], shoulders: [], arms: [], legs: [], core: [] };
@@ -279,7 +286,16 @@ window.Stats3D = (function () {
             sourceMeshes.forEach(function (sourceMesh) {
               var sourceCategory = categoryForMeshName(sourceMesh.name);
               var sourceParent = sourceMesh.parent;
-              var derived = makeCategoryGeometry(sourceMesh.geometry, sourceCategory);
+              // Pre-segmented models (body-pro.glb) name meshes after the category and
+              // already carry smooth normals: use them as they are.
+              var presegKey = sourceMesh.name.toLowerCase();
+              var derived;
+              if (presegKey.indexOf('pxp_') !== 0 && (CATEGORIES.indexOf(presegKey) !== -1 || presegKey === 'neutral')) {
+                derived = {};
+                derived[presegKey === 'neutral' ? 'null' : presegKey] = sourceMesh.geometry;
+              } else {
+                derived = makeCategoryGeometry(sourceMesh.geometry, sourceCategory);
+              }
               var sourceWorld = sourceMesh.matrixWorld.clone();
 
               // The source mesh is only the input. Its render geometry is split
@@ -302,7 +318,7 @@ window.Stats3D = (function () {
               });
 
               if (sourceMesh.parent) sourceMesh.parent.remove(sourceMesh);
-              if (sourceMesh.geometry) sourceMesh.geometry.dispose();
+              if (sourceMesh.geometry && !(presegKey.indexOf('pxp_') !== 0 && (CATEGORIES.indexOf(presegKey) !== -1 || presegKey === 'neutral'))) sourceMesh.geometry.dispose();
             });
 
             var box = new THREE.Box3().setFromObject(root);
@@ -323,7 +339,7 @@ window.Stats3D = (function () {
               anchors[c] = a;
             });
 
-            resolve({ root: root, regions: regions, anchors: anchors, allMeshes: allMeshes, source: 'glb' });
+            resolve({ root: root, regions: regions, anchors: anchors, allMeshes: allMeshes, source: 'glb', colored: false });
           } catch (e) {
             console.error('Stats3D: body.glb render preparation failed.', e);
             resolve(null);
@@ -333,18 +349,76 @@ window.Stats3D = (function () {
     });
   }
 
-  function loadBodyModel() {
-    return tryLoadGLB().then(function (glbModel) {
+  // pref: 'pro' (high-detail muscle figure, default) or 'classic' (original body.glb).
+  function loadBodyModel(pref) {
+    var first = pref === 'classic'
+      ? tryLoadGLBFrom('./body.glb')
+      : tryLoadGLBFrom('./body-pro.glb').then(function (m) { return m || tryLoadGLBFrom('./body.glb'); });
+    return first.then(function (glbModel) {
       return glbModel || buildProceduralBody();
     });
+  }
+
+  // ---- pins: one anchor point per (side, category) on the model surface ----
+  // Works on any model that follows the app convention (front = +z, y up, ~1.77 tall)
+  // by sampling region vertices; no model-specific data needed.
+  var PIN_SPECS = [
+    { id: 'f-chest', cat: 'chest', nz: [0.35, 2] },
+    { id: 'f-core', cat: 'core', nz: [0.35, 2] },
+    { id: 'f-shoulders', cat: 'shoulders', nz: [0.1, 2], x: -1 },
+    { id: 'f-arms', cat: 'arms', nz: [0.1, 2], x: -1 },
+    { id: 'f-legs', cat: 'legs', nz: [0.35, 2], x: -1, h: [0.28, 0.5] },
+    { id: 'b-back', cat: 'back', nz: [-2, -0.35] },
+    { id: 'b-shoulders', cat: 'shoulders', nz: [-2, -0.1], x: -1 },
+    { id: 'b-arms', cat: 'arms', nz: [-2, -0.1], x: -1 },
+    { id: 'b-legs', cat: 'legs', nz: [-2, -0.35], x: -1, h: [0.28, 0.5] }
+  ];
+  function computePins(model) {
+    var box = new THREE.Box3().setFromObject(model.root), H = Math.max(0.001, box.max.y - box.min.y);
+    var data = {};
+    model.allMeshes.forEach(function (e) {
+      if (!e.category) return;
+      var g = e.mesh.geometry, pos = g.attributes.position; if (!pos) return;
+      if (!g.attributes.normal) g.computeVertexNormals();
+      var nor = g.attributes.normal;
+      e.mesh.updateWorldMatrix(true, false);
+      var nm = new THREE.Matrix3().getNormalMatrix(e.mesh.matrixWorld);
+      var step = Math.max(1, Math.floor(pos.count / 5000)), list = data[e.category] || (data[e.category] = []);
+      for (var i = 0; i < pos.count; i += step) {
+        var p = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(e.mesh.matrixWorld);
+        var n = new THREE.Vector3().fromBufferAttribute(nor, i).applyMatrix3(nm).normalize();
+        list.push({ p: p, n: n, h: (p.y - box.min.y) / H });
+      }
+    });
+    var out = [];
+    PIN_SPECS.forEach(function (sp) {
+      var all = data[sp.cat]; if (!all || !all.length) return;
+      var pass = function (relax) {
+        return all.filter(function (v) {
+          if (v.n.z < sp.nz[0] - (relax ? 0.3 : 0) || v.n.z > sp.nz[1] + (relax ? 0.3 : 0)) return false;
+          if (sp.x && !relax && v.p.x * sp.x < 0) return false;
+          if (sp.h && !relax && (v.h < sp.h[0] || v.h > sp.h[1])) return false;
+          return true;
+        });
+      };
+      var f = pass(false); if (f.length < 5) f = pass(true); if (!f.length) return;
+      var xs = f.map(function (v) { return v.p.x; }).sort(function (a, b) { return a - b; });
+      var ys = f.map(function (v) { return v.p.y; }).sort(function (a, b) { return a - b; });
+      var mx = xs[xs.length >> 1], my = ys[ys.length >> 1], best = f[0], bd = 1e9;
+      f.forEach(function (v) { var d = (v.p.x - mx) * (v.p.x - mx) + (v.p.y - my) * (v.p.y - my); if (d < bd) { bd = d; best = v; } });
+      out.push({ id: sp.id, cat: sp.cat, pos: best.p.clone().addScaledVector(best.n, 0.015), n: best.n.clone() });
+    });
+    return out;
   }
 
   // ---------------------------------------------------------------
   // VIEW: renderer, camera, gesture handling, highlighting, projection
   // ---------------------------------------------------------------
-  function View(container, callbacks) {
+  function View(container, callbacks, opts) {
     this.container = container;
     this.callbacks = callbacks || {};
+    this.opts = opts || {};
+    this.pins = [];
     this.disposed = false;
     this.selected = null;
     this.model = null;
@@ -482,6 +556,17 @@ window.Stats3D = (function () {
     this.matNeutral = makeBodyMaterial(0x87898c, 0.76, 0.0);
     this.matSelected = makeBodyMaterial(0xead27a, 0.52, 0.0, 0xdca51d, 0.18);
     this.matDimmed = makeBodyMaterial(0x75787b, 0.76, 0.0);
+    // Colour-coded regions (only for the pre-segmented body-pro model).
+    var REGION_COLORS = { chest: 0xe03a3a, back: 0x2f9fe0, shoulders: 0xf0c224, arms: 0x3fcf3f, legs: 0xb740d8, core: 0xf08a1c };
+    var self0 = this;
+    this._regionMat = function (cat, state) {
+      var c = REGION_COLORS[cat];
+      if (!c || !self0.model || !self0.model.colored) return null;
+      var col = new THREE.Color(c);
+      if (state === 'dim') col.multiplyScalar(0.38);
+      if (state === 'sel') return makeBodyMaterial(col.getHex(), 0.5, 0.0, col.getHex(), 0.35);
+      return makeBodyMaterial(col.getHex(), 0.7, 0.0);
+    };
     this.matNeutralDimmed = makeBodyMaterial(0x6c6f72, 0.78, 0.0);
 
     this._updateCamera();
@@ -489,12 +574,13 @@ window.Stats3D = (function () {
 
   View.prototype._loadModel = function () {
     var self = this;
-    loadBodyModel().then(function (model) {
+    loadBodyModel(self.opts.model).then(function (model) {
       if (self.disposed) return;
       self.model = model;
+      try { self.pins = computePins(model); } catch (e) { self.pins = []; if (window.console) console.warn('Stats3D pins failed', e); }
       model.allMeshes.forEach(function (entry) {
         // Each derived GLB region gets its own material instance.
-        entry.mesh.material = (entry.category ? self.matNormal : self.matNeutral).clone();
+        entry.mesh.material = self._regionMat(entry.category, 'n') || (entry.category ? self.matNormal : self.matNeutral).clone();
         entry.mesh.castShadow = true;
         entry.mesh.receiveShadow = true;
       });
@@ -699,14 +785,14 @@ window.Stats3D = (function () {
   View.prototype.setSelected = function (category, hit) {
     this.selected = category;
     if (this.model) {
-      this.model.allMeshes.forEach(function (entry) {
+      if (this.opts.highlight) this.model.allMeshes.forEach(function (entry) {
         var m = entry.mesh, cat = entry.category;
         if (!category) {
-          m.material = (cat ? this.matNormal : this.matNeutral).clone();
+          m.material = this._regionMat(cat, 'n') || (cat ? this.matNormal : this.matNeutral).clone();
           return;
         }
-        if (cat === category) m.material = this.matSelected.clone();
-        else m.material = (cat ? this.matDimmed : this.matNeutralDimmed).clone();
+        if (cat === category) m.material = this._regionMat(cat, 'sel') || this.matSelected.clone();
+        else m.material = this._regionMat(cat, 'dim') || (cat ? this.matDimmed : this.matNeutralDimmed).clone();
       }, this);
       // The callout should originate from where the user actually tapped, not a fixed
       // point in the middle of the muscle group — otherwise tapping the top of the
@@ -754,6 +840,16 @@ window.Stats3D = (function () {
       }
       this.renderer.render(this.scene, this.camera);
       if (this.callbacks.onRotationUpdate) this.callbacks.onRotationUpdate(this.theta);
+      if (this.callbacks.onPins && this.pins.length) {
+        var rectP = this.canvas.getBoundingClientRect(), camPos = this.camera.position, list = [];
+        for (var pi = 0; pi < this.pins.length; pi++) {
+          var pn = this.pins[pi], sp = pn.pos.clone().project(this.camera);
+          var toCam = camPos.clone().sub(pn.pos).normalize(), facing = pn.n.dot(toCam);
+          list.push({ id: pn.id, cat: pn.cat, x: (sp.x * 0.5 + 0.5) * rectP.width, y: (-sp.y * 0.5 + 0.5) * rectP.height, w: rectP.width, h: rectP.height,
+            vis: sp.z < 1 ? Math.max(0, Math.min(1, (facing - 0.12) / 0.38)) : 0 });
+        }
+        this.callbacks.onPins(list);
+      }
       if (this.selected && this.model && this.model.anchors[this.selected]) {
         var anchor = this.model.anchors[this.selected];
         var worldPos = new THREE.Vector3();
@@ -846,9 +942,9 @@ window.Stats3D = (function () {
     CATEGORIES: CATEGORIES,
     categoryForMeshName: categoryForMeshName,
     webglAvailable: webglAvailable,
-    mount: function (container, callbacks) {
+    mount: function (container, callbacks, opts) {
       if (!window.THREE || !webglAvailable()) return null;
-      return new View(container, callbacks);
+      return new View(container, callbacks, opts);
     }
   };
 })();

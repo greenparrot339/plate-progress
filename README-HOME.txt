@@ -86,3 +86,21 @@ UPDATE 8 - NEW SWIPE MACHINE
 UPDATE 9 - SOUNDS + ONE-WAY SWIPE
 - gate-sounds.js embeds three trimmed/levelled sounds: swipe (card click), accept (Apple Pay), deny (94).
 - Only a swipe to the RIGHT grants access, from wherever the card sits in the slot (middle included). Swiping left never does.
+
+UPDATE 10 - High-detail muscle body (body-pro.glb)
+ * New body-pro.glb: Tripo muscle figure, meshopt-decoded, simplified 1.9M -> 130k triangles
+   (quadric edge collapse), split into chest / back / shoulders / arms / legs / core / neutral
+   (head+neck, not selectable). Plain GLB, works with three r128 GLTFLoader.
+ * stats3d.js loads body-pro.glb first, falls back to body.glb, then the procedural body.
+ * Check the Tripo licence/terms for your plan before shipping commercially.
+
+UPDATE 11 - Body map (front/back pins + cards)
+ * Stats tab now defaults to two standing figures (front + back, pre-rendered from the 3D model:
+   body-front.webp / body-back.webp) with a pin per muscle group. Tap a pin: a card opens under the
+   figures (status, hard sets vs 10-20 target, vs last week, 4-week bars, top exercises, est. 1RM, note).
+ * No more highlight/dimming. Pins are coloured by recovery: green Ready, amber Recovering (trained
+   today/yesterday), red Overdue (7+ days), grey No data.
+ * Switch view from the Stats tab (Front & back | 3D) or Profile > Stats body. In 3D you can switch
+   the model (New detailed | Classic). Full-screen always opens the rotating 3D model; pins fade
+   in/out as the body turns, tapping one shows a floating card.
+ * Groups are still the 6 general ones; finer groups will come with the exercise-JSON update.

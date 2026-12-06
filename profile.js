@@ -29,6 +29,22 @@
   }
   function changed() { mountHeader(); try { if (typeof state !== 'undefined' && state.tab === 'home' && typeof render === 'function') render(); } catch (e) { } listeners.forEach(function (f) { try { f(P); } catch (e) { } }); }
   function onChange(f) { listeners.push(f); }
+  /* ---------- display prefs (Stats body view / 3D model). Stored in the profile when one exists
+     (so they travel with backups), mirrored to localStorage so they work before a profile is set up. ---------- */
+  var PREF_OK = { bodyView: ['map', '3d'], bodyModel: ['pro', 'classic'] }, PREF_DEF = { bodyView: 'map', bodyModel: 'pro' };
+  function getPref(k) {
+    var v = P && P[k];
+    if (!v) { try { v = localStorage.getItem('pp_' + k); } catch (e) { } }
+    return PREF_OK[k].indexOf(v) !== -1 ? v : PREF_DEF[k];
+  }
+  function setPref(k, v) {
+    if (PREF_OK[k].indexOf(v) === -1) return Promise.resolve();
+    try { localStorage.setItem('pp_' + k, v); } catch (e) { }
+    var done = Promise.resolve();
+    if (P) { var np = JSON.parse(JSON.stringify(P)); np[k] = v; done = save(np); }
+    try { if (typeof state !== 'undefined' && state.tab === 'stats' && typeof render === 'function') render(); } catch (e) { }
+    return done;
+  }
   function genId() { return 'PP-' + ('' + Math.floor(1000 + Math.random() * 9000)); }
   function nameOf(p) { p = p || P; return p && p.name ? p.name : ''; }
 
@@ -331,11 +347,18 @@
       root.innerHTML = '<div class="pf-back" id="pf-back"></div><div class="pf-panel" role="dialog" aria-label="Your profile"><div class="pf-head"><div class="pf-eye"><span>Your profile</span><button class="x" id="pf-x">Close</button></div></div>' +
         '<div class="pf-body"><div class="pf-me"><div class="pf-av">' + avatarHTML(0, p) + '</div><div><h2>' + escH(p.name) + '</h2><small>' + escH(p.id || '') + (tags.length ? ' · ' + escH(tags.join(' · ')) : '') + '</small></div></div>' +
         (tiles.length ? '<div class="pf-tiles">' + tiles.map(function (t) { return '<div class="pf-tile"><small>' + t[0] + '</small><b>' + t[1] + '</b></div>'; }).join('') + '</div>' : '<p class="pf-hint">No body stats yet. Add them below to start a progress log.</p>') +
+        '<div class="pf-sec">Stats body</div><span class="pf-lab" style="margin-top:4px">View</span><div class="pf-chips" id="pf-bv">' +
+        [['map', 'Front &amp; back'], ['3d', '3D model']].map(function (o) { return '<button class="pf-chip' + (getPref('bodyView') === o[0] ? ' on' : '') + '" data-bv="' + o[0] + '">' + o[1] + '</button>'; }).join('') +
+        '</div><span class="pf-lab">3D model</span><div class="pf-chips" id="pf-bm">' +
+        [['pro', 'New (detailed)'], ['classic', 'Classic']].map(function (o) { return '<button class="pf-chip' + (getPref('bodyModel') === o[0] ? ' on' : '') + '" data-bm="' + o[0] + '">' + o[1] + '</button>'; }).join('') +
+        '</div><p class="pf-hint">Full-screen always opens the rotating 3D model.</p>' +
         '<div class="pf-sec">Body log</div>' + spark(p.bodyLog || []) +
         '<div class="pf-row" style="margin-top:6px"><input class="pf-in" id="pf-lw" inputmode="decimal" placeholder="Weight (' + (uw || 'kg') + ')"><input class="pf-in" id="pf-lb" inputmode="decimal" placeholder="Body fat %"><button class="btn btn-accent" id="pf-lsave" style="flex:none">Log</button></div><div class="pf-err" id="pf-le"></div>' +
         (log.length ? log.map(function (e, i) { var realI = (p.bodyLog.length - 1 - i); return '<div class="pf-log"><span class="d">' + escH(e.date) + '</span><span class="v">' + [e.weightKg ? fmtW(e.weightKg, uw) : '', e.bodyFat != null ? e.bodyFat + ' %' : ''].filter(Boolean).join(' · ') + '</span><button data-del="' + realI + '" aria-label="Delete entry">✕</button></div>'; }).join('') : '') +
         '</div><div class="pf-foot"><button class="btn btn-block" id="pf-edit">Edit profile</button></div></div>';
       $('pf-x').onclick = close; $('pf-back').onclick = close;
+      root.querySelectorAll('[data-bv]').forEach(function (b) { b.onclick = function () { setPref('bodyView', b.dataset.bv).then(paint); paint(); }; });
+      root.querySelectorAll('[data-bm]').forEach(function (b) { b.onclick = function () { setPref('bodyModel', b.dataset.bm).then(paint); paint(); }; });
       $('pf-edit').onclick = function () { closeLayer(); var o = { mode: 'edit', onDone: function () { openSheet(); }, onCancel: function () { openSheet(); } }; if (window.Gate && Gate.edit) Gate.edit(o); else openEditor(o); };
       $('pf-lsave').onclick = function () {
         var w = numOrNull($('pf-lw').value), bf = numOrNull($('pf-lb').value), e = $('pf-le'); e.textContent = '';
@@ -352,5 +375,5 @@
     paint();
   }
 
-  window.Profile = { load: load, get: get, save: save, onChange: onChange, nameOf: nameOf, avatarHTML: avatarHTML, mountHeader: mountHeader, openEditor: openEditor, openSheet: openSheet, bmi: bmi, lean: lean, fmtH: fmtH, fmtW: fmtW, GOALS: GOALS, css: css, _layer: layer };
+  window.Profile = { load: load, get: get, save: save, getPref: getPref, setPref: setPref, onChange: onChange, nameOf: nameOf, avatarHTML: avatarHTML, mountHeader: mountHeader, openEditor: openEditor, openSheet: openSheet, bmi: bmi, lean: lean, fmtH: fmtH, fmtW: fmtW, GOALS: GOALS, css: css, _layer: layer };
 })();

@@ -112,6 +112,19 @@
     backdrop-filter:blur(4px);transition:background .15s,border-color .15s;}
   .stats3d-fs-btn:active{background:rgba(232,179,44,.18);border-color:var(--accent);}
   .stats3d-fs-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .bm-host{position:relative;}
+  .bm-host>.stats3d-fs-btn{z-index:6;}
+  .stats-viewbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0 2px;}
+  .stats-viewbar .segmented{flex:1;}
+  .stats-modelbtn{flex:none;background:var(--surface2);border:1px solid var(--border);color:var(--text-dim);border-radius:99px;padding:7px 12px;font-size:11.5px;font-weight:700;letter-spacing:.03em;}
+  .stats-modelbtn:active{transform:scale(.96);}
+  .stats3d-float{min-width:0;max-width:none;width:226px;background:none;border:0;padding:0;box-shadow:none;z-index:5;}
+  .stats3d-float.show{pointer-events:auto;}
+  .s3-pins{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+  .s3-pin{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;opacity:0;pointer-events:none;will-change:transform,opacity;}
+  .s3-pin.on{pointer-events:auto;cursor:pointer;}
+  .s3-pin .bm-dot{--pc:inherit;}
+  .s3-pin.sel .bm-dot{transform:scale(1.5);opacity:1;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 2px 8px rgba(0,0,0,.6);}
 
   body.stats3d-fs-active{overflow:hidden;overscroll-behavior:none;}
   .stats3d-fs-overlay{position:fixed;inset:0;z-index:400;overscroll-behavior:none;
@@ -704,7 +717,8 @@
 <div class="toast" id="toast"></div>
 
 <script src="exercise-database.js"></script>
-<script src="stats3d.js"></script>
+<script src="stats3d.js?v=2"></script>
+<script src="bodymap.js?v=3"></script>
 <script src="chart-max.js?v=47"></script>
 <script src="strength-intelligence.js?v=2"></script>
 <script src="strength-ui.js?v=4"></script>
@@ -714,7 +728,7 @@
 <script src="home.js?v=6"></script>
 <script src="faces-set.js?v=3"></script>
 <script src="faces.js?v=1"></script>
-<script src="profile.js?v=2"></script>
+<script src="profile.js?v=3"></script>
 <script src="gate-sounds.js?v=1"></script>
 <script src="gate.js?v=5"></script>
 <script>
@@ -3268,6 +3282,7 @@ let stats3dView = null;
 
 function destroyStats3D(){
   if(stats3dView){ stats3dView.destroy(); stats3dView=null; }
+  if(typeof bodyMapView!=='undefined' && bodyMapView){ bodyMapView.destroy(); bodyMapView=null; }
 }
 
 function renderStats(){
@@ -3300,25 +3315,33 @@ function renderStats(){
 
   setHeader('Training analysis', split.name, null, null);
 
+  const bodyView = (window.Profile && Profile.getPref) ? Profile.getPref('bodyView') : 'map';
+  const bodyModel = (window.Profile && Profile.getPref) ? Profile.getPref('bodyModel') : 'pro';
+  state.statsSelectedGroup = null;
+  state._statsCache = {};
+  const fsBtn = `<button class="stats3d-fs-btn" id="stats3d-fs-enter" aria-label="Rotate in full-screen 3D">
+          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>`;
   $main.innerHTML = `
     <div class="card stats3d-card">
       <div class="segmented" id="stats-range">
         <button data-range="week" class="${state.statsRange==='week'?'active':''}">This week</button>
         <button data-range="split" class="${state.statsRange==='split'?'active':''}">Active split</button>
       </div>
-      <div class="stats3d-wrap" id="stats3d-wrap" aria-label="Interactive 3D body. Drag to rotate, pinch or scroll to zoom, tap a muscle group for stats.">
-        <div class="stats3d-scanlines"></div>
-        <svg class="stats3d-leader" id="stats3d-leader"></svg>
-        <div class="stats3d-hint" id="stats3d-hint">Tap a muscle to view stats</div>
-        <div class="stats3d-float" id="stats3d-float"></div>
-        <button class="stats3d-fs-btn" id="stats3d-fs-enter" aria-label="Expand to fullscreen">
-          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
-        </button>
+      <div class="stats-viewbar">
+        <div class="segmented" id="stats-view">
+          <button data-view="map" class="${bodyView==='map'?'active':''}">Front &amp; back</button>
+          <button data-view="3d" class="${bodyView==='3d'?'active':''}">3D</button>
+        </div>
+        ${bodyView==='3d' ? `<button class="stats-modelbtn" id="stats-model" title="Switch body model">Model: ${bodyModel==='classic'?'Classic':'New'}</button>` : ''}
       </div>
+      ${bodyView==='map' ? `<div class="bm-host" id="bodymap-host" aria-label="Front and back body view. Tap a pin for stats.">${fsBtn}</div>` : stats3dWrapHTML(fsBtn)}
+      <div id="stats-card-slot"></div>
     </div>`;
 
   bindStatsRangeToggle();
-  mountStats3D();
+  bindStatsViewBar();
+  if(bodyView==='map') mountBodyMap(); else mountStats3D();
   setupStats3DFullscreenUI();
 
   // Strength Intelligence: doorway card below the 3D body (see strength-ui.js).
@@ -3484,16 +3507,129 @@ function bindStatsRangeToggle(){
     b.onclick=()=>{
       if(b.dataset.range===state.statsRange) return;
       state.statsRange=b.dataset.range;
+      state._statsCache={};
       wrap.querySelectorAll('button').forEach(x=>x.classList.toggle('active', x===b));
+      if(bodyMapView) bodyMapView.refresh();
       refreshStatsFloatCard();
     };
   });
+}
+
+/* ---- stat card data (shared by the front/back map and the 3D pins) ---- */
+function shiftDateStr(str, n){
+  const d=new Date(str+'T00:00:00'); d.setDate(d.getDate()+n);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function daysBetweenStr(a,b){ return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000); }
+const STATS_TARGET = {lo:10, hi:20};   // weekly hard sets per muscle group (general guidance)
+function statsCardData(group, light){
+  const cache = state._statsCache || (state._statsCache = {});
+  const key = group+'|'+state.statsRange+(light?'|l':'');
+  if(cache[key]) return cache[key];
+  const base = {group, title:STATS_LABELS[group], range:state.statsRange, rangeLabel: state.statsRange==='week' ? 'this week' : 'in split',
+                targetLo:STATS_TARGET.lo, targetHi:STATS_TARGET.hi};
+  const split = activeSplit();
+  if(!split){ return (cache[key] = {...base, empty:true, status:'none'}); }
+  const exs = new Map();
+  DB.exercises.forEach(ex=>{ if(ex.splitId===split.id && classifyExercise(ex.name)===group) exs.set(ex.id, ex); });
+  const logged = DB.sets.filter(s=>exs.has(s.exerciseId) && isCountedLoggedSet(s) && isWorkingSet(s));
+  const today = todayStr();
+  let last=null; logged.forEach(s=>{ if(!last || s.date>last) last=s.date; });
+  const daysSince = last ? Math.max(0, daysBetweenStr(last, today)) : null;
+  const status = daysSince==null ? 'none' : daysSince<=1 ? 'rec' : daysSince>=7 ? 'over' : 'ready';
+  const main = statsForGroup(group);
+  const out = {...base, status, daysSince, sets:main.sets, frequency:main.frequency, exercises:main.exercises};
+  if(light){ return (cache[key]=out); }
+  // last 4 calendar weeks (Monday start), oldest -> newest
+  const curStart = weekRangeFor(today).start, weeks=[];
+  for(let i=3;i>=0;i--){
+    const st=shiftDateStr(curStart,-7*i), en=shiftDateStr(st,6);
+    weeks.push(logged.filter(s=>s.date>=st && s.date<=en && isHardSet(s)).length);
+  }
+  out.weeks = weeks;
+  const thisWeek = weeks[3], lastWeek = weeks[2];
+  out.delta = thisWeek-lastWeek;
+  out.altSets = state.statsRange==='week' ? lastWeek : Math.round(weeks.reduce((a,b)=>a+b,0)/4*10)/10;
+  // top exercises over the last 4 weeks (hard sets)
+  const since = shiftDateStr(curStart,-21), byEx = new Map();
+  logged.forEach(s=>{
+    if(s.date<since || !isHardSet(s)) return;
+    const ex=exs.get(s.exerciseId), k=exerciseIdentityKey(ex.name);
+    const e=byEx.get(k)||{name:ex.name, sets:0, ex}; e.sets++; byEx.set(k,e);
+  });
+  const top = [...byEx.values()].sort((a,b)=>b.sets-a.sets).slice(0,3);
+  out.top = top.map(t=>({name:t.name, sets:t.sets}));
+  if(top.length){
+    try{
+      const ss = e1rmSessions(top[0].ex);
+      if(ss.length){
+        const a=ss[ss.length-1], b=ss.length>1 ? ss[ss.length-2] : null;
+        out.lift = {name:top[0].name, e1rm:Math.round(a.e1rm), pct: b && b.e1rm ? (a.e1rm/b.e1rm-1)*100 : null};
+      }
+    }catch(e){ /* lift line is optional */ }
+  }
+  // one-line coaching note
+  const allWeek = STATS_GROUPS.map(g=>statsForGroupThisWeek(g).sets), pos = allWeek.filter(v=>v>0);
+  const mean = pos.length ? pos.reduce((a,b)=>a+b,0)/pos.length : 0;
+  let note = '';
+  if(daysSince==null) note='No sets logged for this group in your active split yet.';
+  else if(thisWeek===0 && daysSince>=3) note='Nothing logged this week yet — '+daysSince+' days since you last trained it.';
+  else if(thisWeek<STATS_TARGET.lo) note=(STATS_TARGET.lo-thisWeek)+' more hard sets to reach the '+STATS_TARGET.lo+'–'+STATS_TARGET.hi+' weekly range.';
+  else if(thisWeek>STATS_TARGET.hi) note='Above the usual '+STATS_TARGET.lo+'–'+STATS_TARGET.hi+' range — watch recovery.';
+  else note='In the '+STATS_TARGET.lo+'–'+STATS_TARGET.hi+' target range this week.';
+  if(mean>=4 && thisWeek>0 && thisWeek<mean*0.5) note+=' Lowest-volume group vs the rest of your week.';
+  else if(mean>=4 && thisWeek>mean*1.7) note+=' Your most-trained group this week.';
+  out.note = note;
+  return (cache[key]=out);
+}
+function statsGroupColor(group){
+  const d = statsCardData(group, true);
+  return (window.BodyMap && BodyMap.STATUS[d.status] || {color:'#7c828b'}).color;
+}
+
+function stats3dWrapHTML(extra){
+  return `<div class="stats3d-wrap" id="stats3d-wrap" aria-label="Interactive 3D body. Drag to rotate, pinch or scroll to zoom, tap a pin for stats.">
+        <div class="stats3d-scanlines"></div>
+        <svg class="stats3d-leader" id="stats3d-leader"></svg>
+        <div class="s3-pins" id="s3-pins"></div>
+        <div class="stats3d-hint" id="stats3d-hint">Tap a pin to view stats</div>
+        <div class="stats3d-float" id="stats3d-float"></div>
+        ${extra||''}
+      </div>`;
+}
+
+function bindStatsViewBar(){
+  const bar=document.getElementById('stats-view');
+  if(bar) bar.querySelectorAll('button').forEach(b=>{
+    b.onclick=()=>{ if(window.Profile && Profile.setPref) Profile.setPref('bodyView', b.dataset.view); };
+  });
+  const mb=document.getElementById('stats-model');
+  if(mb) mb.onclick=()=>{
+    const cur = Profile.getPref('bodyModel');
+    Profile.setPref('bodyModel', cur==='classic' ? 'pro' : 'classic');
+  };
+}
+
+let bodyMapView = null;
+function mountBodyMap(){
+  const host=document.getElementById('bodymap-host');
+  if(!host || !window.BodyMap) return;
+  bodyMapView = BodyMap.mount(host, {
+    groups: STATS_GROUPS,
+    getData:(g,light)=>statsCardData(g,light),
+    onSelect:(g)=>{ state.statsSelectedGroup=g; refreshStatsFloatCard(); }
+  });
+  // keep the fullscreen button above the figures
+  const fs=document.getElementById('stats3d-fs-enter'); if(fs) host.appendChild(fs);
 }
 
 /* ---- 3D body mount / muscle-selection callout ---- */
 function mountStats3D(){
   const container=document.getElementById('stats3d-wrap');
   if(!container || !window.Stats3D){ showStats3DFallback(); return; }
+  const pinEls = {};
+  const pinLayer = container.querySelector('#s3-pins');
+  const pref = (window.Profile && Profile.getPref) ? Profile.getPref('bodyModel') : 'pro';
   stats3dView = Stats3D.mount(container, {
     onSelect(category){
       state.statsSelectedGroup = category;
@@ -3508,14 +3644,32 @@ function mountStats3D(){
         refreshStatsFloatCard();
       }
     },
-    onAnchorUpdate(category, pos){
-      positionStatsFloatCard(pos);
+    onPins(list){
+      let best=null;
+      list.forEach(p=>{
+        let el=pinEls[p.id];
+        if(!el){
+          el=document.createElement('button'); el.className='s3-pin'; el.setAttribute('aria-label', STATS_LABELS[p.cat]+' stats');
+          el.innerHTML='<span class="bm-dot"></span>';
+          el.style.setProperty('--pc', statsGroupColor(p.cat));
+          el.dataset.cat=p.cat;
+          el.addEventListener('pointerdown',e=>e.stopPropagation());
+          el.addEventListener('click',e=>{ e.stopPropagation(); BodyMap.ripple(el); stats3dView.setSelected(state.statsSelectedGroup===p.cat ? null : p.cat); });
+          pinLayer.appendChild(el); pinEls[p.id]=el;
+        }
+        el.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px)';
+        el.style.opacity=p.vis.toFixed(2);
+        el.classList.toggle('on', p.vis>0.35);
+        el.classList.toggle('sel', p.cat===state.statsSelectedGroup);
+        if(p.cat===state.statsSelectedGroup && (!best || p.vis>best.vis)) best=p;
+      });
+      if(best && state.stats3dFullscreen) positionStatsFloatCard({x:best.x,y:best.y,w:best.w,h:best.h,visible:best.vis>0.15});
     },
     onAutoRotateChange(spinning){
       // No UI hint by design — the model just quietly starts/stops spinning.
     },
     onFail(){ showStats3DFallback(); }
-  });
+  }, {model:pref, highlight:false});
   if(!stats3dView) showStats3DFallback();
 }
 function showStats3DFallback(){
@@ -3587,14 +3741,24 @@ function setupStats3DFullscreenUI(){
 }
 
 function enterStats3DFullscreen(){
-  const wrap = document.getElementById('stats3d-wrap');
+  let wrap = document.getElementById('stats3d-wrap');
   const stage = document.getElementById('stats3d-fs-stage');
   const overlay = ensureStats3DFullscreenHost();
-  if(!wrap || !stage) return;
-  stage.insertBefore(wrap, stage.firstChild);
+  if(!stage) return;
+  if(!wrap){
+    // Front/back map mode: spin up the rotating 3D model just for full-screen.
+    if(bodyMapView) bodyMapView.select(null);
+    stage.insertAdjacentHTML('afterbegin', stats3dWrapHTML(''));
+    wrap = document.getElementById('stats3d-wrap');
+    state.stats3dTemp = true;
+    mountStats3D();
+  } else {
+    stage.insertBefore(wrap, stage.firstChild);
+  }
   overlay.classList.add('open');
   document.body.classList.add('stats3d-fs-active');
   state.stats3dFullscreen = true;
+  refreshStatsFloatCard();
   if(stats3dView){
     stats3dView.resize();
     if(stats3dView.setAutoRotate) stats3dView.setAutoRotate(true);
@@ -3605,11 +3769,24 @@ function exitStats3DFullscreen(){
   const wrap = document.getElementById('stats3d-wrap');
   const card = document.querySelector('.stats3d-card');
   const overlay = document.getElementById('stats3d-fs-overlay');
+  if(state.stats3dTemp){
+    // temporary full-screen-only 3D view (opened from the front/back map): tear it down
+    state.stats3dTemp = false;
+    if(stats3dView){ stats3dView.destroy(); stats3dView=null; }
+    if(wrap) wrap.remove();
+    state.statsSelectedGroup = null;
+    if(overlay) overlay.classList.remove('open');
+    document.body.classList.remove('stats3d-fs-active');
+    state.stats3dFullscreen = false;
+    closeStats3DGraphPanel();
+    return;
+  }
   if(wrap && card) card.appendChild(wrap);
   if(overlay) overlay.classList.remove('open');
   document.body.classList.remove('stats3d-fs-active');
   state.stats3dFullscreen = false;
   closeStats3DGraphPanel();
+  refreshStatsFloatCard();
   if(stats3dView){
     if(stats3dView.setAutoRotate) stats3dView.setAutoRotate(false);
     stats3dView.resize();
@@ -3718,17 +3895,30 @@ function switchStats3DGraphMode(){
   }
 }
 function refreshStatsFloatCard(){
-  if(!state.statsSelectedGroup) return;
+  const slot=document.getElementById('stats-card-slot');
   const card=document.getElementById('stats3d-float');
-  if(!card) return;
-  const s=statsForGroup(state.statsSelectedGroup);
-  const rangeLabel = state.statsRange==='week' ? 'this week' : 'in split';
-  card.innerHTML = `<div class="f-title">${STATS_LABELS[state.statsSelectedGroup]}</div>
-    <div class="f-row"><span>Exercises</span><b>${s.exercises}</b></div>
-    <div class="f-row"><span title="Working sets within ~3 reps of failure (RIR 0-3, or RIR not logged)">Hard sets</span><b>${s.sets}</b></div>
-    <div class="f-row"><span>Frequency</span><b>${s.frequency}×</b></div>
-    <div class="f-row"><span style="color:var(--text-faint);font-size:10.5px;">${rangeLabel}</span><span></span></div>`;
-  card.classList.add('show');
+  const g=state.statsSelectedGroup;
+  const wireClose=(root)=>{
+    const x=root.querySelector('[data-sc-close]');
+    if(x) x.onclick=e=>{ e.stopPropagation(); if(stats3dView) stats3dView.setSelected(null); else if(bodyMapView) bodyMapView.select(null); };
+  };
+  if(!g){
+    if(slot) slot.innerHTML='';
+    if(card){ card.classList.remove('show'); card.innerHTML=''; }
+    return;
+  }
+  const html = window.BodyMap ? BodyMap.cardHTML(statsCardData(g)) : '';
+  if(state.stats3dFullscreen && card){
+    // full-screen 3D: floating card that follows the pin
+    if(slot) slot.innerHTML='';
+    card.innerHTML=html; wireClose(card); card.classList.add('show');
+  } else if(slot){
+    // inline: the card opens under the body so it never covers the pins
+    if(card){ card.classList.remove('show'); card.innerHTML=''; }
+    slot.innerHTML=html; wireClose(slot);
+    const lay=document.getElementById('stats3d-leader'); if(lay) lay.innerHTML='';
+    try{ slot.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
+  }
 }
 function positionStatsFloatCard(pos){
   const wrap=document.getElementById('stats3d-wrap');
@@ -3747,8 +3937,8 @@ function positionStatsFloatCard(pos){
   }
   card.classList.add('show');
   leader.setAttribute('viewBox', `0 0 ${pos.w} ${pos.h}`);
-  const cw = Math.min(180, Math.max(132, card.offsetWidth || 150));
-  const ch = card.offsetHeight || 96;
+  const cw = card.offsetWidth || 226;
+  const ch = card.offsetHeight || 220;
   const onRight = pos.x < pos.w/2;
   let left = onRight ? pos.x + 26 : pos.x - 26 - cw;
   left = Math.max(8, Math.min(pos.w - cw - 8, left));

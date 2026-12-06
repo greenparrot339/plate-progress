@@ -1,6 +1,6 @@
-const CACHE_NAME = 'plate-progress-v63-sounds';
+const CACHE_NAME = 'plate-progress-v68-bodymap';
 const APP_SHELL = [
-  './', './index.html', './manifest.json', './exercise-database.js', './stats3d.js', './chart-max.js?v=47', './strength-intelligence.js?v=2', './strength-ui.js?v=4', './report-engine.js?v=3', './report-weekly.js?v=1', './report-pdf.js?v=3', './home.js?v=6', './faces-set.js?v=3', './faces.js?v=1', './profile.js?v=2', './gate-sounds.js?v=1', './gate.js?v=5', './body.glb', './rest-monkey.jpg', 
+  './', './index.html', './manifest.json', './exercise-database.js', './stats3d.js?v=2', './chart-max.js?v=47', './strength-intelligence.js?v=2', './strength-ui.js?v=4', './report-engine.js?v=3', './report-weekly.js?v=1', './report-pdf.js?v=3', './home.js?v=6', './faces-set.js?v=3', './faces.js?v=1', './profile.js?v=3', './gate-sounds.js?v=1', './gate.js?v=5', './body.glb', './body-pro.glb', './body-front.webp', './body-back.webp', './bodymap.js?v=3', './rest-monkey.jpg', 
   './icon-192.png', './icon-512.png'
 ];
 
