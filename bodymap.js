@@ -18,7 +18,9 @@ window.BodyMap = (function () {
     front: { chest: [49.9, 20.7], core: [49.9, 34.1], shoulders: [27.5, 20.9], arms: [10.0, 40.4], legs: [38.8, 53.2] },
     back: { back: [50.0, 27.6], shoulders: [73.3, 21.1], arms: [89.7, 40.1], legs: [61.2, 53.0] }
   };
-  var ASPECT = 727 / 1400;
+  var PINS_CLASSIC = {"front": {"chest": [49.7, 14.8], "core": [50.0, 33.0], "shoulders": [33.2, 21.8], "arms": [11.9, 38.7], "legs": [41.9, 56.2]}, "back": {"back": [50.0, 22.2], "shoulders": [67.0, 21.6], "arms": [87.8, 37.9], "legs": [57.8, 56.1]}};
+  var ASPECT = { pro: 727 / 1400, classic: 1004 / 1400 };
+  var IMG = { pro: './body-', classic: './classic-' };
   var STATUS = {
     ready: { label: 'Ready', color: '#4cc77a' },
     rec: { label: 'Recovering', color: '#f0b429' },
@@ -99,8 +101,10 @@ window.BodyMap = (function () {
     var h = '<div class="sc flash" style="--pc:' + pc + '"><div class="sc-head"><span class="sc-title">' + esc(LABELS[d.group] || d.title) + '</span>' +
       '<span class="sc-chip">' + esc(st.label) + '</span><button class="sc-x" data-sc-close aria-label="Close">✕</button></div>';
     if (d.empty) return h + '<div class="sc-sub">Create a split to see stats.</div></div>';
-    h += '<div class="sc-sub">' + (d.daysSince == null ? 'Not trained yet' : d.daysSince === 0 ? 'Trained today' : d.daysSince === 1 ? 'Last trained yesterday' : 'Last trained ' + d.daysSince + ' days ago') + '</div>';
+    h += '<div class="sc-sub">' + (d.daysSince == null ? 'Not trained yet' : d.daysSince === 0 ? 'Trained today' : d.daysSince === 1 ? 'Last trained yesterday' : 'Last trained ' + d.daysSince + ' days ago') + (d.lastDate ? ' · ' + new Date(d.lastDate + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '') + '</div>';
     var delta = d.delta;
+    var indirectLine = d.indirect ? '<div class="sc-sub" style="margin-top:-4px">Worked indirectly ' + (d.indirect.daysSince === 0 ? 'today' : d.indirect.daysSince + ' day' + (d.indirect.daysSince === 1 ? '' : 's') + ' ago') + ' · ' + esc(d.indirect.from) + '</div>' : '';
+    h += indirectLine;
     h += '<div class="sc-big"><b>' + d.sets + '</b><span>hard sets · ' + esc(d.rangeLabel) + '</span>' +
       (d.range === 'week' && delta != null ? '<em class="' + (delta > 0 ? 'sc-up' : delta < 0 ? 'sc-down' : 'sc-flat') + '">' + (delta > 0 ? '▲ ' : delta < 0 ? '▼ ' : '') + sign(delta) + ' vs last wk</em>' : '') + '</div>';
     if (d.range === 'week') {
@@ -137,11 +141,12 @@ window.BodyMap = (function () {
   function mount(host, opt) {
     css();
     var groups = opt.groups || Object.keys(LABELS), sel = null, dead = false;
+    var model = opt.model === 'classic' ? 'classic' : 'pro', PINSET = model === 'classic' ? PINS_CLASSIC : PINS;
     host.insertAdjacentHTML('afterbegin', '<div class="bm-wrap" id="bm-wrap"><div class="bm-row">' +
       ['front', 'back'].map(function (v) {
-        return '<div class="bm-fig" data-view="' + v + '"><img src="./body-' + v + '.webp" alt="' + (v === 'front' ? 'Front' : 'Back') + ' view of the body" draggable="false">' +
-          Object.keys(PINS[v]).map(function (g) {
-            var p = PINS[v][g];
+        return '<div class="bm-fig" data-view="' + v + '" style="aspect-ratio:' + ASPECT[model] + '"><img src="' + IMG[model] + v + '.webp" alt="' + (v === 'front' ? 'Front' : 'Back') + ' view of the body" draggable="false">' +
+          Object.keys(PINSET[v]).map(function (g) {
+            var p = PINSET[v][g];
             return '<button class="bm-pin" data-g="' + g + '" data-v="' + v + '" style="left:' + p[0] + '%;top:' + p[1] + '%" aria-label="' + LABELS[g] + ' stats"><span class="bm-dot"></span></button>';
           }).join('') + '<div class="bm-cap">' + v.toUpperCase() + '</div></div>';
       }).join('') + '</div></div>');

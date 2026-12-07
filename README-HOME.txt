@@ -104,3 +104,16 @@ UPDATE 11 - Body map (front/back pins + cards)
    the model (New detailed | Classic). Full-screen always opens the rotating 3D model; pins fade
    in/out as the body turns, tapping one shows a floating card.
  * Groups are still the 6 general ones; finer groups will come with the exercise-JSON update.
+
+UPDATE 12 — off-plan days, log-based stats, RIR wheel, body map polish
+- Home/Log now work out what a session really was from the exercises logged (session-infer.js).
+  1-3 off-list exercises of the same muscles stay the same day; a different mix is named
+  ("Full body", "Upper body", "Push", "Pull"...). Home ring/week/cards follow the logs, not the plan.
+  Off-plan sessions are shown on Home only (not on the Log tab).
+- Rotation: off-plan days no longer push the schedule off (Monday stays Upper 1).
+- Stats are by muscle group from logs; same exercise across days pools by name (identity).
+  Cards also show "worked indirectly" (e.g. pullovers -> arms/chest) separate from "last trained".
+- RIR in the set dialog is a scroll-snap wheel (— / 0 / 1 / 2 / 3 / 4 / 5+).
+- Stats: model switch removed from the tab; choose Front&back vs 3D and New/Old model in Profile.
+  Old model now has its own front/back images. Fullscreen: smaller rotating model, pin -> line -> card.
+- Perf: session inference cached per data revision.

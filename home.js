@@ -78,7 +78,7 @@
     var inSplit = sessions.filter(function (s) { return ids.indexOf(s.dayId) >= 0 && s.date <= today; });
     var doneToday = inSplit.filter(function (s) { return s.date === today; })[0] || null;
     if (doneToday) return { day: dayById(doneToday.dayId), done: doneToday, missed: [] };
-    var sd = scheduledDay(split, inSplit, today);
+    var sd = scheduledDay(split, inSplit, today, sessions.filter(function (s) { return s.date <= today; }));
     return { day: split.days[sd.idx], done: null, missed: sd.missed.map(function (m) { return { day: dayById(m.dayId), daysAgo: m.daysAgo }; }).filter(function (m) { return m.day; }).reverse() };
   }
   function sessionStats(s) {
@@ -349,16 +349,20 @@
     if (!p || !p.day) return '';
     var quips = ['Plates won’t lift themselves.', 'Small reps, big compounding.', 'Show up. The numbers follow.', 'Today’s sets are tomorrow’s PRs.', 'Chalk up. Focus in.', 'Consistency beats intensity.', 'One more good session in the bank.'];
     var q = quips[(Math.floor(Date.now() / 864e5)) % quips.length];
+    var todays = sessions.filter(function (s) { return s.date === today; })[0] || null;
+    if (todays && todays.offPlan && todays.inferred) return offPlanCard(p, todays, wd, today);
     if (p.done) {
       // A session in progress is not "done": only call it done when every exercise of the day has sets, or the user said so.
+      // Exercises count by identity, so the same lift logged under another day's entry still ticks this one off.
       var dayExs = exercisesOfDay(p.day.id), loggedIds = {};
-      p.done.sets.forEach(function (x) { if (!isWarmupSet(x) && isCountedLoggedSet(x) && x.exerciseId) loggedIds[x.exerciseId] = 1; });
-      var left = dayExs.filter(function (e) { return !loggedIds[e.id]; }), nDone = dayExs.length - left.length;
+      p.done.sets.forEach(function (x) { if (!isWarmupSet(x) && isCountedLoggedSet(x) && x.exerciseId) { var lx = exerciseById(x.exerciseId); if (lx) loggedIds[exerciseIdentityKey(lx.name)] = 1; } });
+      var left = dayExs.filter(function (e) { return !loggedIds[exerciseIdentityKey(e.name)]; }), nDone = dayExs.length - left.length;
+      var extraN = (p.done.inferred && p.done.inferred.extras) ? p.done.inferred.extras.length : 0;
       if (left.length && DB_META.finishedDate !== today) {
         var stp = sessionStats(p.done), pct = Math.round(nDone / dayExs.length * 100);
         var rest = left.slice(0, 4).map(function (e) { return '<span class="hm-chip">' + esc(e.name) + '</span>'; }).join('') + (left.length > 4 ? '<span class="hm-chip">+' + (left.length - 4) + ' more</span>' : '');
         return '<div class="hm-card hm-today hm-in"><div class="hm-hello">' + wd + ' · in progress</div><h2>' + esc(p.day.name) + '</h2>' +
-          '<div class="hm-sub">' + nDone + ' of ' + dayExs.length + ' exercises logged · ' + stp.hard + ' hard sets · ' + nfmt(stp.volume) + ' kg so far.</div>' +
+          '<div class="hm-sub">' + nDone + ' of ' + dayExs.length + ' exercises logged' + (extraN ? ' · +' + extraN + ' extra (same muscles)' : '') + ' · ' + stp.hard + ' hard sets · ' + nfmt(stp.volume) + ' kg so far.</div>' +
           '<div class="hm-prog" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>' +
           '<div class="hm-hello" style="margin:10px 0 6px">Still to do</div><div class="hm-chips">' + rest + '</div>' +
           '<button class="hm-btn shine" id="hm-start" data-day="' + p.day.id + '">' + I.play + ' Continue ' + esc(p.day.name) + '</button>' +
@@ -383,6 +387,26 @@
       '<button class="hm-btn shine" id="hm-start" data-day="' + p.day.id + '">' + I.play + ' Start ' + esc(p.day.name) + '</button></div>';
   }
 
+  // A workout that doesn't match any planned day (e.g. a full-body day logged under "Upper 1").
+  // Progress follows what was logged: exercises done + which muscle groups they cover.
+  function offPlanCard(p, s, wd, today) {
+    var inf = s.inferred, GL = (window.SessionInfer && SessionInfer.GROUP_LABEL) || {};
+    var st = sessionStats(s), n = inf.exercises.length, finished = DB_META.finishedDate === today;
+    var gHit = Object.keys(inf.groups).filter(function (g) { return inf.groups[g] >= 1; });
+    var gChips = ['chest', 'back', 'shoulders', 'arms', 'legs', 'core'].map(function (g) {
+      var on = inf.groups[g] > 0; return '<span class="hm-chip" style="' + (on ? 'color:var(--accent);border-color:var(--accent-dim)' : 'opacity:.45') + '">' + (on ? '✓ ' : '') + esc(GL[g] || g) + (on ? ' · ' + inf.groups[g] : '') + '</span>';
+    }).join('');
+    var exChips = inf.exercises.slice(0, 6).map(function (e) { return '<span class="hm-chip">' + esc(e.name) + ' · ' + e.sets + '</span>'; }).join('') + (inf.exercises.length > 6 ? '<span class="hm-chip">+' + (inf.exercises.length - 6) + ' more</span>' : '');
+    var pct = Math.round(gHit.length / 6 * 100);
+    var planned = p && p.day && !isRestDay(p.day) ? ' Your plan had ' + esc(p.day.name) + ' — this doesn’t match it, so I’m tracking what you actually trained.' : ' This doesn’t match a planned day, so I’m tracking what you actually trained.';
+    return '<div class="hm-card hm-today hm-in"><div class="hm-hello">' + wd + (finished ? ' · done' : ' · in progress') + '</div><h2>' + esc(inf.label) + '</h2>' +
+      '<div class="hm-sub">Looks like ' + esc(inf.label.toLowerCase()) + ' — ' + n + ' exercise' + (n === 1 ? '' : 's') + ' · ' + st.hard + ' hard sets · ' + nfmt(st.volume) + ' kg so far.' + planned + '</div>' +
+      '<div class="hm-prog" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" title="Muscle groups covered"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="hm-chips" style="margin-top:10px">' + gChips + '</div><div class="hm-chips" style="margin-top:8px">' + exChips + '</div>' +
+      (finished ? '<button class="hm-btn ghost" id="hm-add-more">Add more sets</button>' :
+        '<button class="hm-btn shine" id="hm-add-more">' + I.play + ' Keep logging</button><button class="hm-btn ghost" id="hm-finish" style="margin-top:8px">Finish for today</button>') + '</div>';
+  }
+
   function missedNote(p) {
     var m = p.missed && p.missed[0]; if (!m || m.daysAgo > 3) return '';
     var when = m.daysAgo === 1 ? 'yesterday' : m.daysAgo + ' days ago';
@@ -394,7 +418,7 @@
     var week = []; for (var i = 0; i < 7; i++) { var dd = dstr(W0 + i); week.push({ date: dd, n: W0 + i, s: sessions.filter(function (s) { return s.date === dd; })[0] || null }); }
     var done = week.filter(function (w) { return w.s; }).length;
     var hard = 0, groups = {};
-    week.forEach(function (w) { if (w.s) w.s.sets.forEach(function (x) { if (isHardSet(x)) { hard++; var ex = exerciseById(x.exerciseId); var g = ex && classifyExercise(ex.name); if (g) groups[g] = 1; } }); });
+    week.forEach(function (w) { if (w.s) w.s.sets.forEach(function (x) { if (isHardSet(x)) { hard++; var ex = exerciseById(x.exerciseId); var g = ex && groupOfName(ex.name); if (g) groups[g] = 1; } }); });
     var nGroups = Object.keys(groups).length;
     // typical week = average hard sets of the previous four full weeks
     var prev = 0, wk = 0; for (var k = 1; k <= 4; k++) { var a = W0 - 7 * k, b = a + 6, c = 0; sessions.forEach(function (s) { var n = dnum(s.date); if (n >= a && n <= b) c += s.sets.filter(isHardSet).length; }); if (c) { prev += c; wk++; } }
@@ -409,7 +433,7 @@
     var streak = rep && rep.consistency ? rep.consistency.streakWeeks : 0;
     var days = week.map(function (w, idx) {
       var cls = 'hm-d' + (w.s ? ' on' : '') + (w.date === today ? ' today' : '') + (w.n > T ? ' fut' : '');
-      return '<div class="' + cls + '" data-date="' + w.date + '"><span>' + DOW[idx] + '</span><i>' + (w.s ? I.check : '') + '</i></div>';
+      return '<div class="' + cls + '" data-date="' + w.date + '"' + (w.s ? ' title="' + esc(w.s.dayName) + '"' : '') + '><span>' + DOW[idx] + '</span><i>' + (w.s ? I.check : '') + '</i></div>';
     }).join('');
     var met = done >= goal;
     return '<div class="hm-card hm-in"><div class="hm-eyebrow"><span>This week</span><span class="hm-streak ' + (streak ? '' : 'cold') + '" id="hm-streak" title="Weeks in a row hitting your goal">' + I.flame + (streak ? plural(streak, 'week') : 'no streak yet') + '</span></div>' +
